@@ -1,0 +1,6 @@
+{
+  "identifier": "vision.fabula.framehunter.e2e",
+  "app": {
+    "appDirectoriesOverride": "./e2e-data"
+  }
+}

@@ -1,0 +1,69 @@
+name: Release
+
+# Push tag vX.Y.Z (must equal package.json; `pnpm release` does bump + tag + push)
+# -> builds the Windows installer and creates a DRAFT release with latest.json for the updater.
+# Test the draft's installer, then publish it: the updater only sees published releases.
+# One-time setup: secret TAURI_SIGNING_PRIVATE_KEY = contents of the updater key file.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-24.04
+    outputs:
+      body: ${{ steps.notes.outputs.body }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # git-cliff needs history and tags
+      - name: Tag must match package.json
+        if: github.ref_type == 'tag'
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          [ "$GITHUB_REF_NAME" = "$v" ] || { echo "::error::tag $GITHUB_REF_NAME != package.json $v"; exit 1; }
+      - name: Release notes (also shown in the in-app update dialog)
+        id: notes
+        run: |
+          {
+            echo 'body<<CLIFF_EOF'
+            npx --yes git-cliff@2.14.2 --latest --strip all
+            echo 'CLIFF_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: notes
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: v__VERSION__
+          releaseBody: ${{ needs.notes.outputs.body }}
+          releaseDraft: true
+          prerelease: false
+          updaterJsonPreferNsis: true
+          retryAttempts: 1

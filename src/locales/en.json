@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "FrameHunter"
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Welcome",
+    "intro": "This template shows the fabula.vision tech stack: Tauri, Rust, Vue and Nuxt UI.",
+    "systemInfo": "System info",
+    "demoJob": "Demo job",
+    "demoJobHint": "Runs in Rust and reports progress through a channel.",
+    "start": "Start",
+    "running": "Running …",
+    "finished": "Finished after {ms} ms"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "colorMode": "Color mode",
+    "language": "Language",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "updates": "Updates",
+    "checkUpdates": "Check for updates",
+    "upToDate": "The app is up to date.",
+    "updateAvailable": "Version {version} is available.",
+    "install": "Install and restart",
+    "updateError": "Update check failed: {message}",
+    "startup": "Start at login",
+    "startupHint": "The app starts automatically when you sign in to your computer.",
+    "zoom": "Zoom",
+    "zoomHint": "Ctrl/⌘ + plus, minus or 0",
+    "meteredTitle": "Download the update now?",
+    "meteredText": "Your internet connection is metered. The update may use up your data plan or cost money.",
+    "meteredOk": "Download anyway"
+  },
+  "textMenu": {
+    "cut": "Cut",
+    "copy": "Copy",
+    "copyValue": "Copy value",
+    "paste": "Paste",
+    "selectAll": "Select all"
+  },
+  "confirm": {
+    "ok": "OK",
+    "cancel": "Cancel"
+  },
+  "welcome": {
+    "title": "Welcome to {app}",
+    "intro": "A quick setup, then you are ready.",
+    "later": "You can change everything later in the settings.",
+    "start": "Get started"
+  },
+  "errors": {
+    "io": "File or device error",
+    "tauri": "Internal app error",
+    "invalidInput": "Invalid input",
+    "unknown": "Unknown error"
+  }
+}

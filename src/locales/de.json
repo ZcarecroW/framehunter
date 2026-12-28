@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "FrameHunter"
+  },
+  "nav": {
+    "home": "Start",
+    "settings": "Einstellungen"
+  },
+  "home": {
+    "title": "Willkommen",
+    "intro": "Diese Vorlage zeigt den fabula.vision tech stack: Tauri, Rust, Vue und Nuxt UI.",
+    "systemInfo": "Systeminfo",
+    "demoJob": "Demo-Aufgabe",
+    "demoJobHint": "Läuft in Rust und meldet den Fortschritt über einen Channel.",
+    "start": "Starten",
+    "running": "Läuft …",
+    "finished": "Fertig nach {ms} ms"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appearance": "Darstellung",
+    "colorMode": "Farbmodus",
+    "language": "Sprache",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "updates": "Updates",
+    "checkUpdates": "Nach Updates suchen",
+    "upToDate": "Die App ist aktuell.",
+    "updateAvailable": "Version {version} ist verfügbar.",
+    "install": "Installieren und neu starten",
+    "updateError": "Update-Prüfung fehlgeschlagen: {message}",
+    "startup": "Beim Anmelden starten",
+    "startupHint": "Die App startet automatisch, wenn du dich am Computer anmeldest.",
+    "zoom": "Zoom",
+    "zoomHint": "Strg/⌘ + Plus, Minus oder 0",
+    "meteredTitle": "Update jetzt laden?",
+    "meteredText": "Deine Internetverbindung ist getaktet. Das Update kann Datenvolumen verbrauchen oder Kosten verursachen.",
+    "meteredOk": "Trotzdem laden"
+  },
+  "textMenu": {
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "copyValue": "Wert kopieren",
+    "paste": "Einfügen",
+    "selectAll": "Alles auswählen"
+  },
+  "confirm": {
+    "ok": "OK",
+    "cancel": "Abbrechen"
+  },
+  "welcome": {
+    "title": "Willkommen bei {app}",
+    "intro": "Kurz einrichten, dann geht es los.",
+    "later": "Alles lässt sich später in den Einstellungen ändern.",
+    "start": "Los geht’s"
+  },
+  "errors": {
+    "io": "Datei- oder Gerätefehler",
+    "tauri": "Interner Fehler der App",
+    "invalidInput": "Ungültige Eingabe",
+    "unknown": "Unbekannter Fehler"
+  }
+}
