@@ -9,6 +9,8 @@ pub enum Error {
     GameBusy,
     #[error("Borderlands 4 was not found")]
     GameMissing,
+    #[error("Borderlands 4 has not been started yet, so its settings file is missing")]
+    StartGameFirst,
     /// Windows refuses the write: missing rights, another program, or Controlled Folder Access.
     #[error("Windows does not allow writing to {0}")]
     Blocked(PathBuf),

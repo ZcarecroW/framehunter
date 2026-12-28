@@ -1,0 +1,1096 @@
+{
+  "format": 1,
+  "serial": 1,
+  "testedBuild": "26007962",
+  "sources": {
+    "techspot": {
+      "title": "TechSpot / Hardware Unboxed: Borderlands 4 Optimization Guide",
+      "url": "https://www.techspot.com/guides/3034-borderlands-4-optimization/"
+    },
+    "guide": {
+      "title": "2K: Borderlands 4 PC Optimization Guide",
+      "url": "https://borderlands.2k.com/borderlands-4/pc-optimization-guide/"
+    },
+    "amd-guide": {
+      "title": "2K: Borderlands 4 AMD Optimization Guide",
+      "url": "https://2k.com/games/borderlands/borderlands-4/news/amd-optimization/"
+    },
+    "status": {
+      "title": "Gearbox: PC Performance Status Update",
+      "url": "https://borderlands.2k.com/borderlands-4/news/pc-performance-status-update/"
+    },
+    "support": {
+      "title": "Borderlands Support: PC Troubleshooting and Optimization Guide",
+      "url": "https://support.borderlands.com/hc/en-us/articles/44493923901971-Borderlands-4-PC-Troubleshooting-and-Optimization-Guide"
+    },
+    "tools": {
+      "title": "Borderlands Support: Third-Party Tools, Mods and Add-Ons",
+      "url": "https://support.borderlands.com/hc/en-us/articles/42624897991443-Borderlands-4-Third-Party-Tools-Mods-and-Add-Ons"
+    },
+    "files": {
+      "title": "FrameHunter: what each option sets, read from the game's own files",
+      "url": "https://github.com/ZcarecroW/framehunter/blob/main/.claude/skills/bl4-engine-config/references/graphics-options.md"
+    },
+    "knowledge": {
+      "title": "FrameHunter: Borderlands 4 performance, all findings with their proof",
+      "url": "https://github.com/ZcarecroW/framehunter/blob/main/.claude/skills/bl4-performance/SKILL.md"
+    },
+    "bl4-fix": {
+      "title": "bl4-fix: measurements of hitches in the running game",
+      "url": "https://github.com/flameaway/bl4-fix/blob/main/docs/game-performance.md"
+    },
+    "wiki": {
+      "title": "PCGamingWiki: Borderlands 4",
+      "url": "https://www.pcgamingwiki.com/wiki/Borderlands_4"
+    },
+    "nvapi": {
+      "title": "NVIDIA: official list of driver settings",
+      "url": "https://github.com/NVIDIA/nvapi"
+    },
+    "nvidia-app": {
+      "title": "NVIDIA: Auto Shader Compilation in the NVIDIA app",
+      "url": "https://www.nvidia.com/en-us/geforce/news/nvidia-app-dlss-4-5-dynamic-multi-frame-generation-available-now/"
+    },
+    "windowed": {
+      "title": "Microsoft: Optimizations for windowed games in Windows 11",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/optimizations-for-windowed-games-in-windows-11"
+    },
+    "gpu-scheduling": {
+      "title": "Microsoft: Hardware Accelerated GPU Scheduling",
+      "url": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/"
+    },
+    "scskiller": {
+      "title": "SCSKiller: compiles shaders before you play",
+      "url": "https://github.com/BlueHeisenberg/SCSKiller"
+    },
+    "optiscaler": {
+      "title": "OptiScaler: Borderlands 4",
+      "url": "https://github.com/optiscaler/OptiScaler/wiki/Borderlands-4"
+    }
+  },
+  "tweaks": [
+    {
+      "id": "frame-limit",
+      "area": "smoothness",
+      "evidence": "official",
+      "sources": ["files"],
+      "name": { "en": "Frame limit", "de": "Bildrate begrenzen" },
+      "menuName": { "en": "Limit Frame Rate", "de": "Framerate begrenzen" },
+      "short": {
+        "en": "Holds the frame rate at a value your PC can always reach, so that every frame takes equally long.",
+        "de": "Hält die Bildrate auf einem Wert, den dein PC immer schafft. So dauert jedes Bild gleich lang."
+      },
+      "notice": {
+        "en": "The number in the corner gets smaller, the game feels calmer. A steady 60 looks smoother than a jump between 55 and 90. The game's own menu recommends a limit against stuttering, too. Take a value your PC holds even in big fights: the stutter hunter finds it for you.",
+        "de": "Die Zahl in der Ecke wird kleiner, das Spiel wirkt ruhiger. Gleichmäßige 60 sehen flüssiger aus als ein Hin und Her zwischen 55 und 90. Auch das Spiel selbst empfiehlt im Menü ein Limit gegen Ruckeln. Nimm einen Wert, den dein PC auch in großen Kämpfen hält: Die Ruckler-Jagd findet ihn für dich."
+      },
+      "variants": [
+        {
+          "id": "own",
+          "gain": 2,
+          "visible": 0,
+          "input": { "min": 30, "max": 480, "start": 60 },
+          "steps": [
+            { "setting": "LimitFrameRate", "to": "True" },
+            { "setting": "FrameRateLimit", "to": "{value}.000000" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frame-generation-menus",
+      "area": "smoothness",
+      "evidence": "measured",
+      "sources": ["bl4-fix"],
+      "needs": ["frameGeneration"],
+      "name": { "en": "Keep frame generation running in menus", "de": "Frame-Generierung in Menüs anlassen" },
+      "short": {
+        "en": "Stops the short freeze after you close the inventory or the map.",
+        "de": "Verhindert das kurze Einfrieren, nachdem du Inventar oder Karte geschlossen hast."
+      },
+      "notice": {
+        "en": "The game switches frame generation off for every menu and builds it up again afterwards. That costs a moment each time. With this change it simply stays on.",
+        "de": "Das Spiel schaltet die Frame-Generierung für jedes Menü ab und baut sie danach wieder auf. Das kostet jedes Mal einen Moment. Mit dieser Änderung bleibt sie einfach an."
+      },
+      "caution": {
+        "en": "Text in menus can flicker a little.",
+        "de": "Schrift in Menüs kann leicht flimmern."
+      },
+      "variants": [
+        { "id": "on", "gain": 2, "visible": 1, "steps": [{ "engine": "gbx.GbxFrameGenDisableMode", "to": "0" }] }
+      ],
+      "goals": { "smooth": "on", "fps": "on", "looks": "on", "weak": "on" }
+    },
+    {
+      "id": "upscaling",
+      "area": "resolution",
+      "evidence": "official",
+      "sources": ["files", "techspot"],
+      "name": { "en": "Inner resolution", "de": "Innere Auflösung" },
+      "menuName": { "en": "Upscaling Quality", "de": "Upscaling-Qualität" },
+      "short": {
+        "en": "Draws fewer pixels and lets DLSS, FSR, XeSS or TSR fill in the rest. The strongest lever for your graphics card.",
+        "de": "Zeichnet weniger Pixel und lässt DLSS, FSR, XeSS oder TSR den Rest ergänzen. Der stärkste Hebel für deine Grafikkarte."
+      },
+      "notice": {
+        "en": "Quality is hard to tell from the full resolution. The further down you go, the softer distant things and fine lines get. A 4K screen hides it best, Full HD worst. If nothing changes, your processor is the limit and not the graphics card.",
+        "de": "„Qualität“ ist von der vollen Auflösung kaum zu unterscheiden. Je weiter runter, desto weicher werden Ferne und feine Linien. Auf einem 4K-Bildschirm fällt es am wenigsten auf, in Full HD am meisten. Ändert sich nichts, bremst der Prozessor und nicht die Grafikkarte."
+      },
+      "caution": {
+        "en": "Needs an upscaling method selected in the game's menu. Without one the game always uses the full resolution.",
+        "de": "Braucht eine im Spielmenü gewählte Upscaling-Methode. Ohne sie nimmt das Spiel immer die volle Auflösung."
+      },
+      "variants": [
+        {
+          "id": "performance",
+          "gain": 4,
+          "visible": 3,
+          "when": [{ "screenFrom": 2160 }],
+          "steps": [{ "menu": "Upscaling", "to": "Performance" }]
+        },
+        {
+          "id": "balanced",
+          "gain": 4,
+          "visible": 2,
+          "when": [{ "screenFrom": 1440 }],
+          "steps": [{ "menu": "Upscaling", "to": "Balanced" }]
+        },
+        { "id": "quality", "gain": 3, "visible": 1, "steps": [{ "menu": "Upscaling", "to": "Quality" }] },
+        { "id": "ultra-performance", "gain": 4, "visible": 4, "steps": [{ "menu": "Upscaling", "to": "UltraPerformance" }] }
+      ],
+      "goals": { "smooth": "quality", "fps": "auto", "weak": "balanced" }
+    },
+    {
+      "id": "lighting",
+      "area": "light",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Lighting", "de": "Beleuchtung" },
+      "menuName": { "en": "Lighting Quality", "de": "Lichtqualität" },
+      "short": {
+        "en": "The most expensive option of the whole menu: how finely indirect light is calculated.",
+        "de": "Die teuerste Einstellung im ganzen Menü: wie fein das indirekte Licht berechnet wird."
+      },
+      "notice": {
+        "en": "On High you hardly see a difference. On Medium caves and rooms get a little flatter, because light bounces off the walls less precisely. On Low small shadows in corners disappear, too.",
+        "de": "Auf „Hoch“ siehst du kaum einen Unterschied. Auf „Mittel“ wirken Höhlen und Räume etwas flacher, weil das Licht ungenauer von den Wänden zurückkommt. Auf „Gering“ verschwinden auch die kleinen Schatten in den Ecken."
+      },
+      "variants": [
+        { "id": "high", "gain": 3, "percent": 12, "visible": 1, "steps": [{ "menu": "Lumen", "to": "High" }] },
+        { "id": "medium", "gain": 4, "percent": 27, "visible": 2, "steps": [{ "menu": "Lumen", "to": "Medium" }] },
+        { "id": "low", "gain": 4, "visible": 3, "steps": [{ "menu": "Lumen", "to": "Low" }] }
+      ],
+      "goals": { "smooth": "medium", "fps": "low", "looks": "high", "weak": "low" }
+    },
+    {
+      "id": "reflections",
+      "area": "light",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Reflections", "de": "Spiegelungen" },
+      "menuName": { "en": "Reflections Quality", "de": "Reflexionsqualität" },
+      "short": {
+        "en": "How exactly water, metal and wet ground mirror their surroundings.",
+        "de": "Wie genau Wasser, Metall und nasser Boden ihre Umgebung spiegeln."
+      },
+      "notice": {
+        "en": "On High only water still gets the finest reflections. Medium calculates them at half the resolution. On Low things that are not on the screen are missing in the reflection: you clearly see that on water.",
+        "de": "Auf „Hoch“ bekommt nur noch Wasser die feinsten Spiegelungen. „Mittel“ berechnet sie in halber Auflösung. Auf „Gering“ fehlt in der Spiegelung alles, was gerade nicht im Bild ist: Bei Wasser fällt das deutlich auf."
+      },
+      "variants": [
+        { "id": "high", "gain": 1, "visible": 1, "steps": [{ "menu": "Reflections", "to": "High" }] },
+        { "id": "medium", "gain": 1, "visible": 2, "steps": [{ "menu": "Reflections", "to": "Medium" }] },
+        { "id": "low", "gain": 2, "percent": 6, "visible": 3, "steps": [{ "menu": "Reflections", "to": "Low" }] }
+      ],
+      "goals": { "smooth": "high", "fps": "medium", "looks": "high", "weak": "low" }
+    },
+    {
+      "id": "shadows",
+      "area": "light",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Shadows of lamps and characters", "de": "Schatten von Lampen und Figuren" },
+      "menuName": { "en": "Shadow Quality", "de": "Schattenqualität" },
+      "short": {
+        "en": "How sharp and how soft shadows are, except those of the sun.",
+        "de": "Wie scharf und wie weich Schatten sind, außer denen der Sonne."
+      },
+      "notice": {
+        "en": "Down to Medium you hardly notice anything. On Low edges become hard. With \"Static only\" enemies, vehicles and you no longer cast a shadow.",
+        "de": "Bis „Mittel“ merkst du kaum etwas. Auf „Gering“ werden die Kanten hart. Bei „Nur statisch“ werfen Gegner, Fahrzeuge und du selbst keinen Schatten mehr."
+      },
+      "variants": [
+        { "id": "high", "gain": 1, "visible": 0, "steps": [{ "menu": "Shadows", "to": "High" }] },
+        { "id": "medium", "gain": 1, "percent": 3, "visible": 1, "steps": [{ "menu": "Shadows", "to": "Medium" }] },
+        { "id": "low", "gain": 2, "percent": 5, "visible": 2, "steps": [{ "menu": "Shadows", "to": "Low" }] },
+        { "id": "static", "gain": 2, "visible": 4, "steps": [{ "menu": "Shadows", "to": "StaticOnly" }] }
+      ],
+      "goals": { "smooth": "medium", "fps": "low", "looks": "high", "weak": "static" }
+    },
+    {
+      "id": "sun-shadows",
+      "area": "light",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Shadows of the sun", "de": "Schatten der Sonne" },
+      "menuName": { "en": "Directional Shadow Quality", "de": "Punktschattenqualität" },
+      "short": {
+        "en": "How finely the sun draws the shadows of trees, rocks and buildings.",
+        "de": "Wie fein die Sonne die Schatten von Bäumen, Felsen und Häusern zeichnet."
+      },
+      "notice": {
+        "en": "High looks almost the same. On Medium shadows of distant leaves can flicker a bit. On Low their edges get blurry.",
+        "de": "„Hoch“ sieht fast gleich aus. Auf „Mittel“ können die Schatten entfernter Blätter leicht flimmern. Auf „Gering“ werden die Ränder unscharf."
+      },
+      "variants": [
+        { "id": "high", "gain": 1, "percent": 3, "visible": 0, "steps": [{ "menu": "DirectionalShadows", "to": "High" }] },
+        { "id": "medium", "gain": 2, "percent": 5, "visible": 1, "steps": [{ "menu": "DirectionalShadows", "to": "Medium" }] },
+        { "id": "low", "gain": 2, "visible": 2, "steps": [{ "menu": "DirectionalShadows", "to": "Low" }] }
+      ],
+      "goals": { "smooth": "medium", "fps": "medium", "looks": "high", "weak": "low" }
+    },
+    {
+      "id": "cloud-shadows",
+      "area": "light",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Shadows of the clouds", "de": "Schatten der Wolken" },
+      "menuName": { "en": "Volumetric Cloud Shadows", "de": "Volumetrische Wolkenschatten" },
+      "short": {
+        "en": "Passing clouds no longer darken the landscape. The game itself says this option has a big impact.",
+        "de": "Ziehende Wolken verdunkeln die Landschaft nicht mehr. Das Spiel selbst nennt die Auswirkung erheblich."
+      },
+      "notice": {
+        "en": "The light outside stays more even. Hardly anybody misses it.",
+        "de": "Das Licht im Freien bleibt gleichmäßiger. Kaum jemand vermisst etwas."
+      },
+      "variants": [
+        { "id": "off", "gain": 2, "percent": 4, "visible": 1, "steps": [{ "menu": "VolumetricCloudShadows", "to": "Disabled" }] }
+      ],
+      "goals": { "smooth": "off", "fps": "off", "weak": "off" }
+    },
+    {
+      "id": "shadow-updates",
+      "area": "light",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Redraw shadows less often", "de": "Schatten seltener neu zeichnen" },
+      "short": {
+        "en": "Tiny movements no longer force a shadow to be drawn again. Gearbox uses these values for handhelds.",
+        "de": "Winzige Bewegungen zwingen das Spiel nicht mehr, einen Schatten neu zu zeichnen. Gearbox nutzt diese Werte für Handhelds."
+      },
+      "notice": {
+        "en": "Shadows of swaying plants and of the wandering sun can move in small steps instead of smoothly.",
+        "de": "Die Schatten von wiegenden Pflanzen und der wandernden Sonne können sich in kleinen Schritten statt fließend bewegen."
+      },
+      "variants": [
+        {
+          "id": "on",
+          "gain": 1,
+          "visible": 2,
+          "steps": [
+            { "engine": "r.Shadow.Virtual.GbxSkipSmallShadowMove", "to": "30" },
+            { "engine": "r.Shadow.Virtual.GbxClipmapPerFrame", "to": "1" }
+          ]
+        }
+      ],
+      "goals": { "fps": "on", "weak": "on" }
+    },
+    {
+      "id": "fog",
+      "area": "world",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Fog with light in it", "de": "Nebel mit Licht darin" },
+      "menuName": { "en": "Volumetric Fog", "de": "Volumetrischer Nebel" },
+      "short": {
+        "en": "How finely light rays and haze in the air are calculated.",
+        "de": "Wie fein Lichtstrahlen und Dunst in der Luft berechnet werden."
+      },
+      "notice": {
+        "en": "Between Very High and High you see no difference. Switched off, light shafts and thick fog are gone: you see further, but some places lose their mood.",
+        "de": "Zwischen „Sehr hoch“ und „Hoch“ siehst du keinen Unterschied. Ausgeschaltet fehlen Lichtstrahlen und dichter Nebel: Du siehst weiter, manche Orte verlieren aber ihre Stimmung."
+      },
+      "variants": [
+        { "id": "high", "gain": 2, "percent": 5, "visible": 0, "steps": [{ "menu": "Fog", "to": "High" }] },
+        { "id": "off", "gain": 3, "visible": 3, "steps": [{ "menu": "Fog", "to": "Off" }] }
+      ],
+      "goals": { "smooth": "high", "fps": "off", "looks": "high", "weak": "off" }
+    },
+    {
+      "id": "clouds",
+      "area": "world",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Clouds", "de": "Wolken" },
+      "menuName": { "en": "Volumetric Cloud", "de": "Volumetrische Wolken" },
+      "short": {
+        "en": "How finely the clouds are drawn, or whether there are any.",
+        "de": "Wie fein die Wolken gezeichnet werden, oder ob es überhaupt welche gibt."
+      },
+      "notice": {
+        "en": "On Medium the edges of the clouds look slightly grainy if you search for it. Switched off, the sky is empty.",
+        "de": "Auf „Mittel“ wirken die Ränder der Wolken leicht körnig, wenn man danach sucht. Ausgeschaltet ist der Himmel leer."
+      },
+      "variants": [
+        { "id": "medium", "gain": 1, "percent": 3, "visible": 1, "steps": [{ "menu": "VolumetricCloud", "to": "Medium" }] },
+        { "id": "low", "gain": 1, "visible": 2, "steps": [{ "menu": "VolumetricCloud", "to": "Low" }] },
+        { "id": "off", "gain": 2, "visible": 3, "steps": [{ "menu": "VolumetricCloud", "to": "Off" }] }
+      ],
+      "goals": { "smooth": "medium", "fps": "low", "weak": "off" }
+    },
+    {
+      "id": "foliage",
+      "area": "world",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Grass and bushes", "de": "Gras und Büsche" },
+      "menuName": { "en": "Foliage Density", "de": "Laubdichte" },
+      "short": {
+        "en": "How many small plants grow on the ground.",
+        "de": "Wie viele kleine Pflanzen am Boden wachsen."
+      },
+      "notice": {
+        "en": "On Medium 40 percent of the plants remain, on Low 20 percent. Helps most in overgrown areas. The ground looks barer, enemies and loot are easier to spot.",
+        "de": "Auf „Mittel“ bleiben 40 Prozent der Pflanzen, auf „Gering“ 20 Prozent. Hilft am meisten in stark bewachsenen Gegenden. Der Boden wirkt kahler, dafür sind Gegner und Beute besser zu sehen."
+      },
+      "variants": [
+        { "id": "medium", "gain": 1, "percent": 2, "visible": 2, "steps": [{ "menu": "Foliage", "to": "Medium" }] },
+        { "id": "low", "gain": 2, "percent": 5, "visible": 3, "steps": [{ "menu": "Foliage", "to": "Low" }] },
+        { "id": "very-low", "gain": 2, "visible": 4, "steps": [{ "menu": "Foliage", "to": "VeryLow" }] }
+      ],
+      "goals": { "smooth": "medium", "fps": "low", "weak": "low" }
+    },
+    {
+      "id": "plant-sway",
+      "area": "world",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Swaying plants in the distance", "de": "Wiegende Pflanzen in der Ferne" },
+      "menuName": { "en": "Vegetation Sway Distance", "de": "Vegatationseinfluss-Distanz" },
+      "short": {
+        "en": "From which distance trees and grass stand still. The game itself rates the load on the graphics card as high.",
+        "de": "Ab welcher Entfernung Bäume und Gras stillstehen. Das Spiel selbst nennt die Last für die Grafikkarte hoch."
+      },
+      "notice": {
+        "en": "On Medium plants stop moving at about 100 metres, on Low at about 50. The deepest dips were up to 4 percent smaller in the measurement.",
+        "de": "Auf „Mittel“ bewegen sich Pflanzen bis etwa 100 Meter, auf „Gering“ bis etwa 50. Die tiefsten Einbrüche waren in der Messung bis zu 4 Prozent kleiner."
+      },
+      "variants": [
+        { "id": "medium", "gain": 1, "visible": 0, "steps": [{ "menu": "NaniteQuality", "to": "Medium" }] },
+        { "id": "low", "gain": 2, "percent": 4, "visible": 1, "steps": [{ "menu": "NaniteQuality", "to": "Low" }] }
+      ],
+      "goals": { "smooth": "low", "fps": "low", "looks": "medium", "weak": "low" }
+    },
+    {
+      "id": "distance",
+      "area": "world",
+      "evidence": "official",
+      "sources": ["files", "techspot"],
+      "name": { "en": "Detail in the distance", "de": "Details in der Ferne" },
+      "short": {
+        "en": "Loads the detailed version of buildings and landscape later. Saves memory.",
+        "de": "Lädt die genaue Fassung von Gebäuden und Landschaft später. Spart Speicher."
+      },
+      "notice": {
+        "en": "Distant buildings look coarser and pop up more visibly while driving. The gain was only 1 to 2 percent in the measurement, so this is meant for PCs with little memory.",
+        "de": "Entfernte Gebäude wirken gröber und springen beim Fahren sichtbarer um. Der Gewinn lag in der Messung nur bei 1 bis 2 Prozent, das ist also etwas für PCs mit wenig Speicher."
+      },
+      "variants": [
+        { "id": "medium", "gain": 1, "visible": 2, "steps": [{ "menu": "HLODLoadingRange", "to": "Medium" }] },
+        { "id": "near", "gain": 1, "visible": 3, "steps": [{ "menu": "HLODLoadingRange", "to": "Near" }] }
+      ],
+      "goals": { "weak": "near" }
+    },
+    {
+      "id": "critters",
+      "area": "world",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Small animals", "de": "Kleintiere" },
+      "short": {
+        "en": "Removes birds, insects and other animals that are only there for decoration. Gearbox does the same on handhelds.",
+        "de": "Entfernt Vögel, Insekten und andere Tiere, die nur Zierde sind. Gearbox macht das auf Handhelds genauso."
+      },
+      "notice": {
+        "en": "The world gets a little quieter. Nothing important is lost: handheld players go without them, too.",
+        "de": "Die Welt wird etwas stiller. Wichtiges geht nicht verloren: Auch auf Handhelds fehlen sie."
+      },
+      "variants": [{ "id": "off", "gain": 1, "visible": 2, "steps": [{ "engine": "gbx.Critters.Enabled", "to": "0" }] }],
+      "goals": { "fps": "off", "weak": "off" }
+    },
+    {
+      "id": "wind",
+      "area": "world",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Wind", "de": "Wind" },
+      "short": {
+        "en": "Switches off the calculation of wind. Gearbox does the same on handhelds.",
+        "de": "Schaltet die Berechnung von Wind ab. Gearbox macht das auf Handhelds genauso."
+      },
+      "notice": {
+        "en": "Plants and flags probably move less. We have not checked yet how much of it you see.",
+        "de": "Pflanzen und Fahnen bewegen sich vermutlich weniger. Wie viel man davon sieht, haben wir noch nicht geprüft."
+      },
+      "variants": [{ "id": "off", "gain": 1, "visible": 2, "steps": [{ "engine": "Gbx.Wind.Active", "to": "0" }] }],
+      "goals": { "weak": "off" }
+    },
+    {
+      "id": "distance-haze",
+      "area": "world",
+      "evidence": "community",
+      "sources": ["wiki"],
+      "name": { "en": "No haze in the distance", "de": "Kein Dunst in der Ferne" },
+      "short": {
+        "en": "Removes every kind of fog. A matter of taste, not a big gain.",
+        "de": "Entfernt jede Art von Nebel. Geschmackssache, kein großer Gewinn."
+      },
+      "notice": {
+        "en": "You see to the horizon, but mountains look cut out and the world seems smaller. Some places were built with fog in mind and look unfinished without it.",
+        "de": "Du siehst bis zum Horizont, aber Berge wirken wie ausgeschnitten und die Welt kleiner. Manche Orte sind mit Nebel geplant und sehen ohne ihn unfertig aus."
+      },
+      "variants": [{ "id": "on", "gain": 1, "visible": 4, "steps": [{ "engine": "r.Fog", "to": "0" }] }]
+    },
+    {
+      "id": "shading",
+      "area": "effects",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Materials", "de": "Materialien" },
+      "menuName": { "en": "Shading Quality", "de": "Shading-Qualität" },
+      "short": {
+        "en": "How elaborate surfaces and effects are calculated. The second strongest option after lighting.",
+        "de": "Wie aufwendig Oberflächen und Effekte berechnet werden. Nach der Beleuchtung die zweitstärkste Einstellung."
+      },
+      "notice": {
+        "en": "Medium costs little quality: effects get a bit simpler. On Low water, ground and skin clearly lose, and explosions have far fewer sparks.",
+        "de": "„Mittel“ kostet wenig: Effekte werden etwas einfacher. Auf „Gering“ verlieren Wasser, Boden und Haut deutlich, und Explosionen haben viel weniger Funken."
+      },
+      "variants": [
+        { "id": "medium", "gain": 2, "percent": 8, "visible": 1, "steps": [{ "menu": "MaterialsQuality", "to": "Medium" }] },
+        { "id": "low", "gain": 3, "percent": 12, "visible": 3, "steps": [{ "menu": "MaterialsQuality", "to": "Low" }] }
+      ],
+      "goals": { "smooth": "medium", "fps": "medium", "weak": "low" }
+    },
+    {
+      "id": "fight-effects",
+      "area": "effects",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Simpler effects in fights", "de": "Einfachere Effekte im Kampf" },
+      "short": {
+        "en": "Takes only the effects from the lowest shading level and leaves all surfaces as they are.",
+        "de": "Nimmt nur die Effekte aus der niedrigsten Shading-Stufe und lässt alle Oberflächen, wie sie sind."
+      },
+      "notice": {
+        "en": "Fewer sparks, less smoke, no light from single particles. It helps exactly when a lot explodes at once, and you see enemies better.",
+        "de": "Weniger Funken, weniger Rauch, kein Licht von einzelnen Partikeln. Das hilft genau dann, wenn viel gleichzeitig explodiert, und du siehst Gegner besser."
+      },
+      "variants": [
+        {
+          "id": "on",
+          "gain": 2,
+          "visible": 3,
+          "steps": [
+            { "engine": "fx.Niagara.QualityLevel", "to": "0" },
+            { "engine": "r.EmitterSpawnRateScale", "to": "0.125" },
+            { "engine": "r.ParticleLightQuality", "to": "0" }
+          ]
+        }
+      ],
+      "goals": { "fps": "on" }
+    },
+    {
+      "id": "post-processing",
+      "area": "effects",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Picture effects", "de": "Bildeffekte" },
+      "menuName": { "en": "Post-Process Quality", "de": "Nachbearbeitungsqualität" },
+      "short": {
+        "en": "Quality of glow, blur and lens effects that are laid over the finished picture.",
+        "de": "Qualität von Leuchten, Unschärfe und Linseneffekten, die über das fertige Bild gelegt werden."
+      },
+      "notice": {
+        "en": "High looks the same as Very High. On Medium glow gets a little coarser. On Low light shafts and lens effects are missing.",
+        "de": "„Hoch“ sieht aus wie „Sehr hoch“. Auf „Mittel“ wird das Leuchten etwas gröber. Auf „Gering“ fehlen Lichtstrahlen und Linseneffekte."
+      },
+      "variants": [
+        { "id": "high", "gain": 1, "percent": 2, "visible": 0, "steps": [{ "menu": "PostProcessQuality", "to": "High" }] },
+        { "id": "medium", "gain": 1, "visible": 1, "steps": [{ "menu": "PostProcessQuality", "to": "Medium" }] },
+        { "id": "low", "gain": 2, "visible": 2, "steps": [{ "menu": "PostProcessQuality", "to": "Low" }] }
+      ],
+      "goals": { "smooth": "high", "fps": "medium", "looks": "high", "weak": "low" }
+    },
+    {
+      "id": "depth-of-field",
+      "area": "effects",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Background blur", "de": "Hintergrundunschärfe" },
+      "menuName": { "en": "Depth Of Field", "de": "Tiefenschärfe" },
+      "short": {
+        "en": "Switches off the blur in front of and behind the point the camera looks at.",
+        "de": "Schaltet die Unschärfe vor und hinter dem Punkt ab, auf den die Kamera schaut."
+      },
+      "notice": {
+        "en": "The whole picture stays sharp. The game's own low and medium presets switch the blur off, too.",
+        "de": "Das ganze Bild bleibt scharf. Auch die Voreinstellungen „Gering“ und „Mittel“ des Spiels schalten die Unschärfe ab."
+      },
+      "variants": [{ "id": "off", "gain": 1, "visible": 2, "steps": [{ "menu": "DepthOfField", "to": "Disabled" }] }],
+      "goals": { "fps": "off", "weak": "off" }
+    },
+    {
+      "id": "outlines",
+      "area": "effects",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Simpler ink outlines", "de": "Einfachere Tuschelinien" },
+      "short": {
+        "en": "Draws the black comic lines with fewer steps. Gearbox does the same on handhelds.",
+        "de": "Zeichnet die schwarzen Comiclinien in weniger Schritten. Gearbox macht das auf Handhelds genauso."
+      },
+      "notice": {
+        "en": "The lines stay, but they are a little less even.",
+        "de": "Die Linien bleiben, sind aber etwas weniger gleichmäßig."
+      },
+      "excludes": ["no-outlines"],
+      "variants": [
+        {
+          "id": "on",
+          "gain": 1,
+          "visible": 1,
+          "steps": [
+            { "engine": "r.EdgeDetection2.NumDepthSamples", "to": "4" },
+            { "engine": "r.EdgeDetection2.ThicknessMode", "to": "1" },
+            { "engine": "r.EdgeDetection2.NormalRejection", "to": "1" }
+          ]
+        }
+      ],
+      "goals": { "weak": "on" }
+    },
+    {
+      "id": "no-outlines",
+      "area": "effects",
+      "evidence": "community",
+      "sources": ["wiki"],
+      "name": { "en": "No ink outlines", "de": "Keine Tuschelinien" },
+      "short": {
+        "en": "Removes the black comic lines completely. A matter of taste.",
+        "de": "Entfernt die schwarzen Comiclinien ganz. Geschmackssache."
+      },
+      "notice": {
+        "en": "The game loses its typical look and appears more realistic. Enemies stand out less from the background.",
+        "de": "Das Spiel verliert seinen typischen Stil und wirkt realistischer. Gegner heben sich weniger vom Hintergrund ab."
+      },
+      "excludes": ["outlines"],
+      "variants": [{ "id": "on", "gain": 1, "visible": 4, "steps": [{ "engine": "r.EdgeDetection.Enabled", "to": "0" }] }]
+    },
+    {
+      "id": "characters",
+      "area": "effects",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Simpler characters", "de": "Einfachere Figuren" },
+      "short": {
+        "en": "Uses the next simpler model for enemies and people. Gearbox does the same on handhelds.",
+        "de": "Nimmt für Gegner und Personen das nächsteinfachere Modell. Gearbox macht das auf Handhelds genauso."
+      },
+      "notice": {
+        "en": "Up close faces and clothes look more angular.",
+        "de": "Aus der Nähe wirken Gesichter und Kleidung kantiger."
+      },
+      "variants": [{ "id": "on", "gain": 1, "visible": 2, "steps": [{ "engine": "r.SkeletalMeshLODBias", "to": "1" }] }],
+      "goals": { "weak": "on" }
+    },
+    {
+      "id": "coarser-shapes",
+      "area": "effects",
+      "evidence": "theory",
+      "name": { "en": "Coarser shapes", "de": "Gröbere Formen" },
+      "short": {
+        "en": "Rocks and buildings are drawn with larger triangles.",
+        "de": "Felsen und Gebäude werden aus größeren Dreiecken gezeichnet."
+      },
+      "notice": {
+        "en": "Edges can move slightly when you walk towards them. Unreal knows this setting as a lever for the graphics card, but nobody has measured yet what it brings in this game.",
+        "de": "Kanten können sich leicht bewegen, wenn du auf sie zugehst. In der Unreal Engine gilt das als Hebel für die Grafikkarte, was es in diesem Spiel bringt, hat aber noch niemand gemessen."
+      },
+      "variants": [{ "id": "on", "gain": 1, "visible": 1, "steps": [{ "engine": "r.Nanite.MaxPixelsPerEdge", "to": "2" }] }],
+      "goals": { "fps": "on", "weak": "on" }
+    },
+    {
+      "id": "textures",
+      "area": "memory",
+      "evidence": "measured",
+      "sources": ["techspot", "files"],
+      "name": { "en": "Textures that fit your graphics card", "de": "Texturen passend zur Grafikkarte" },
+      "menuName": { "en": "Texture Pool", "de": "Texturpool" },
+      "short": {
+        "en": "Reserves only as much graphics memory as your card has. If it overflows, the game hitches badly.",
+        "de": "Belegt nur so viel Grafikspeicher, wie deine Karte hat. Läuft er über, ruckelt das Spiel heftig."
+      },
+      "notice": {
+        "en": "It brings no extra frames, but it prevents heavy hitches. Measured need in Full HD with DLSS Quality: Very High 10.3 GB, High 9.6, Medium 8.7, Low 7.8. Textures sharpen a little later when you enter an area.",
+        "de": "Das bringt keine zusätzlichen Bilder, verhindert aber schwere Ruckler. Gemessener Bedarf in Full HD mit DLSS Qualität: Sehr hoch 10,3 GB, Hoch 9,6, Mittel 8,7, Gering 7,8. Texturen werden etwas später scharf, wenn du ein Gebiet betrittst."
+      },
+      "variants": [
+        { "id": "low", "gain": 3, "visible": 2, "when": [{ "vramBelow": 9 }], "steps": [{ "menu": "Textures", "to": "Low" }] },
+        { "id": "medium", "gain": 3, "visible": 1, "when": [{ "vramBelow": 11 }], "steps": [{ "menu": "Textures", "to": "Medium" }] },
+        { "id": "high", "gain": 2, "visible": 0, "when": [{ "vramBelow": 14 }], "steps": [{ "menu": "Textures", "to": "High" }] }
+      ],
+      "goals": { "smooth": "auto", "fps": "auto", "looks": "auto", "weak": "auto" }
+    },
+    {
+      "id": "light-memory",
+      "area": "memory",
+      "evidence": "file",
+      "sources": ["files"],
+      "name": { "en": "Less memory for light", "de": "Weniger Speicher für Licht" },
+      "short": {
+        "en": "Shrinks the memory in which the game keeps lit surfaces. Gearbox uses these values for handhelds.",
+        "de": "Verkleinert den Speicher, in dem das Spiel beleuchtete Flächen ablegt. Gearbox nutzt diese Werte für Handhelds."
+      },
+      "notice": {
+        "en": "Indirect light gets coarser and reacts later when a lamp goes on or off. Meant for cards with 8 GB and less.",
+        "de": "Indirektes Licht wird gröber und reagiert später, wenn eine Lampe an- oder ausgeht. Gedacht für Karten mit 8 GB und weniger."
+      },
+      "variants": [
+        {
+          "id": "on",
+          "gain": 2,
+          "visible": 3,
+          "steps": [
+            { "engine": "r.LumenScene.SurfaceCache.AtlasSize", "to": "1024" },
+            { "engine": "r.LumenScene.SurfaceCache.CardTexelDensityScale", "to": "50" },
+            { "engine": "r.LumenScene.SurfaceCache.CardMaxTexelDensity", "to": "0.1" },
+            { "engine": "r.LumenScene.SurfaceCache.CardMaxResolution", "to": "256" },
+            { "engine": "r.LumenScene.SurfaceCache.CardCaptureFactor", "to": "32" }
+          ]
+        }
+      ],
+      "goals": { "weak": "on" }
+    },
+    {
+      "id": "nvidia-shader-cache",
+      "area": "driver",
+      "outside": true,
+      "evidence": "community",
+      "sources": ["nvapi", "bl4-fix"],
+      "needs": ["nvidia"],
+      "name": { "en": "Larger shader cache", "de": "Größerer Shader-Cache" },
+      "short": {
+        "en": "Gives the driver more room, so that other games do not push Borderlands 4's finished shaders out.",
+        "de": "Gibt dem Treiber mehr Platz, damit andere Spiele die fertigen Shader von Borderlands 4 nicht verdrängen."
+      },
+      "notice": {
+        "en": "Helps if you play several big games in turn and hitches come back although you already know an area. The driver's own limit is 16 GB for all games together.",
+        "de": "Hilft, wenn du mehrere große Spiele im Wechsel spielst und die Ruckler in schon bekannten Gebieten zurückkommen. Von sich aus erlaubt der Treiber 16 GB für alle Spiele zusammen."
+      },
+      "caution": {
+        "en": "Applies to all games and takes that much space on drive C. The driver keeps parts of it in main memory, so bigger is not always better.",
+        "de": "Gilt für alle Spiele und braucht so viel Platz auf Laufwerk C. Teile davon hält der Treiber im Arbeitsspeicher, größer ist also nicht immer besser."
+      },
+      "variants": [
+        {
+          "id": "gb32",
+          "name": { "en": "32 GB", "de": "32 GB" },
+          "gain": 1,
+          "visible": 0,
+          "steps": [{ "system": "nvidiaShaderCache", "to": "32768" }]
+        },
+        {
+          "id": "gb64",
+          "name": { "en": "64 GB", "de": "64 GB" },
+          "gain": 1,
+          "visible": 0,
+          "steps": [{ "system": "nvidiaShaderCache", "to": "65536" }]
+        },
+        {
+          "id": "gb100",
+          "name": { "en": "100 GB", "de": "100 GB" },
+          "gain": 1,
+          "visible": 0,
+          "steps": [{ "system": "nvidiaShaderCache", "to": "102400" }]
+        }
+      ]
+    },
+    {
+      "id": "nvidia-power",
+      "area": "driver",
+      "outside": true,
+      "evidence": "community",
+      "sources": ["nvapi"],
+      "needs": ["nvidia"],
+      "name": { "en": "Graphics card always at full clock", "de": "Grafikkarte immer mit vollem Takt" },
+      "short": {
+        "en": "The card no longer slows down while Borderlands 4 is running.",
+        "de": "Die Karte taktet nicht mehr herunter, solange Borderlands 4 läuft."
+      },
+      "notice": {
+        "en": "Can help if the processor is the brake and the card keeps switching between saving power and working. If the card is busy anyway, nothing changes.",
+        "de": "Kann helfen, wenn der Prozessor bremst und die Karte ständig zwischen Sparen und Arbeiten wechselt. Ist die Karte ohnehin ausgelastet, ändert sich nichts."
+      },
+      "caution": {
+        "en": "More power, more heat, louder fans. On a laptop the battery empties faster.",
+        "de": "Mehr Strom, mehr Wärme, lautere Lüfter. Am Laptop ist der Akku schneller leer."
+      },
+      "variants": [{ "id": "on", "gain": 1, "visible": 0, "steps": [{ "system": "nvidiaPower", "to": "1" }] }]
+    },
+    {
+      "id": "fast-chip",
+      "area": "windows",
+      "outside": true,
+      "evidence": "official",
+      "sources": ["knowledge"],
+      "needs": ["twoChips"],
+      "name": { "en": "Use the fast graphics chip", "de": "Den schnellen Grafikchip nehmen" },
+      "short": {
+        "en": "Tells Windows to run Borderlands 4 on the strong graphics chip and not on the power-saving one.",
+        "de": "Sagt Windows, dass Borderlands 4 auf dem starken Grafikchip laufen soll und nicht auf dem sparsamen."
+      },
+      "notice": {
+        "en": "Only matters on PCs with two graphics chips, mostly laptops. If the game ran on the wrong one, the difference is huge. Otherwise nothing changes.",
+        "de": "Nur wichtig bei PCs mit zwei Grafikchips, meist Laptops. Lief das Spiel auf dem falschen, ist der Unterschied riesig. Sonst ändert sich nichts."
+      },
+      "variants": [{ "id": "on", "gain": 2, "visible": 0, "steps": [{ "system": "graphicsChip", "to": "2" }] }]
+    }
+  ],
+  "myths": [
+    {
+      "id": "one-file-for-all-games",
+      "verdict": "nothing",
+      "tip": {
+        "en": "An Engine.ini with hundreds of lines makes every Unreal game smooth.",
+        "de": "Eine Engine.ini mit Hunderten Zeilen macht jedes Unreal-Spiel flüssig."
+      },
+      "why": {
+        "en": "We checked the best-known pack line by line: 217 of its 408 settings do not exist in Borderlands 4 at all, 13 belong to the graphics menu and 12 only repeat what the game sets anyway. Unknown lines are ignored without a word, so it feels as if something had happened.",
+        "de": "Wir haben das bekannteste Paket Zeile für Zeile geprüft: 217 der 408 Einstellungen gibt es in Borderlands 4 gar nicht, 13 gehören dem Grafikmenü und 12 wiederholen nur, was das Spiel ohnehin setzt. Unbekannte Zeilen werden wortlos übergangen, deshalb fühlt es sich an, als wäre etwas passiert."
+      },
+      "sources": ["files"],
+      "missing": [
+        "r.UseAsyncShaderPrecompilation",
+        "r.GraphicsThread.EnableBackgroundThreads",
+        "r.EnableAsyncComputeVolumetricFog",
+        "r.ParallelShaderCompile",
+        "r.EnableMultiThreadedRendering",
+        "r.Streaming.PredictiveBoost"
+      ]
+    },
+    {
+      "id": "all-cores",
+      "verdict": "nothing",
+      "tip": {
+        "en": "The launch option -USEALLAVAILABLECORES makes the game use all cores.",
+        "de": "Die Startoption -USEALLAVAILABLECORES lässt das Spiel alle Kerne nutzen."
+      },
+      "why": {
+        "en": "The word does not occur in the program. The game uses your cores on its own, and an unknown option is simply ignored.",
+        "de": "Das Wort kommt im Programm nicht vor. Das Spiel nutzt deine Kerne von selbst, und eine unbekannte Option wird einfach übergangen."
+      },
+      "sources": ["knowledge"],
+      "missing": ["USEALLAVAILABLECORES"]
+    },
+    {
+      "id": "typo",
+      "verdict": "nothing",
+      "tip": {
+        "en": "r.Depth0fFieldQuality=0 and r.UseFastIntersect=1 bring frames.",
+        "de": "r.Depth0fFieldQuality=0 und r.UseFastIntersect=1 bringen Bilder."
+      },
+      "why": {
+        "en": "The first one is a typing error: it has a zero instead of the letter O, copied from guide to guide. The second one has never existed in this game.",
+        "de": "Das erste ist ein Tippfehler: Dort steht eine Null statt des Buchstabens O, von Anleitung zu Anleitung kopiert. Das zweite hat es in diesem Spiel nie gegeben."
+      },
+      "sources": ["knowledge"],
+      "missing": ["r.Depth0fFieldQuality", "r.UseFastIntersect"]
+    },
+    {
+      "id": "hardware-lumen",
+      "verdict": "nothing",
+      "tip": {
+        "en": "Switch hardware ray tracing on or off with HWRayTracingEnabled or r.Lumen.HardwareRayTracing.",
+        "de": "Hardware-Raytracing mit HWRayTracingEnabled oder r.Lumen.HardwareRayTracing ein- oder ausschalten."
+      },
+      "why": {
+        "en": "Ray tracing is switched off in the game's project settings. There is nothing there that these lines could switch on, and off is what it already is.",
+        "de": "Raytracing ist in den Projekteinstellungen des Spiels abgeschaltet. Es gibt nichts, was diese Zeilen einschalten könnten, und aus ist es schon."
+      },
+      "sources": ["wiki", "files"]
+    },
+    {
+      "id": "delete-shader-cache",
+      "verdict": "harmful",
+      "tip": { "en": "Delete the shader cache regularly.", "de": "Lösche regelmäßig den Shader-Cache." },
+      "why": {
+        "en": "The cache holds the finished shaders. If you delete it, the game has to build all of them again while you play, and exactly that is the most common cause of hitches. It only makes sense once, if hitches stay for days after an update.",
+        "de": "Im Cache liegen die fertigen Shader. Löschst du ihn, muss das Spiel alle beim Spielen neu bauen, und genau das ist die häufigste Ursache für Ruckler. Sinnvoll ist es nur einmal, wenn die Ruckler nach einem Update tagelang bleiben."
+      },
+      "sources": ["support", "bl4-fix"]
+    },
+    {
+      "id": "cache-unlimited",
+      "verdict": "partly",
+      "tip": { "en": "Set the shader cache to 100 GB or unlimited.", "de": "Stell den Shader-Cache auf 100 GB oder unbegrenzt." },
+      "why": {
+        "en": "More room helps when other games push the shaders out. But the driver keeps the cache of a game in main memory: 7 GB were measured for this one. With 16 GB of memory a huge cache can cause the hitches it was meant to cure.",
+        "de": "Mehr Platz hilft, wenn andere Spiele die Shader verdrängen. Der Treiber hält den Cache eines Spiels aber im Arbeitsspeicher: 7 GB wurden bei diesem gemessen. Mit 16 GB Speicher kann ein riesiger Cache genau die Ruckler auslösen, die er verhindern soll."
+      },
+      "sources": ["bl4-fix", "nvapi"]
+    },
+    {
+      "id": "frame-generation-cure",
+      "verdict": "partly",
+      "tip": { "en": "Frame generation fixes stuttering.", "de": "Frame-Generierung behebt das Ruckeln." },
+      "why": {
+        "en": "It paints extra pictures between real ones. The number rises, but a hitch stays a hitch, about a fifth of the real frames is lost and your input arrives later. It is good for making an already steady 60 look smoother.",
+        "de": "Sie malt zusätzliche Bilder zwischen die echten. Die Zahl steigt, aber ein Ruckler bleibt ein Ruckler, etwa ein Fünftel der echten Bilder geht verloren und deine Eingaben kommen später an. Gut ist sie, um ohnehin stabile 60 noch flüssiger aussehen zu lassen."
+      },
+      "sources": ["bl4-fix"]
+    },
+    {
+      "id": "windows-protection-off",
+      "verdict": "harmful",
+      "tip": {
+        "en": "Switch off Control Flow Guard, Memory Integrity or the virus scanner.",
+        "de": "Schalte Control Flow Guard, Speicherintegrität oder den Virenscanner ab."
+      },
+      "why": {
+        "en": "That removes protection for the whole PC, for a gain nobody could show for this game. FrameHunter will never offer it.",
+        "de": "Damit verliert der ganze PC seinen Schutz, für einen Gewinn, den bei diesem Spiel niemand belegen konnte. FrameHunter wird das nie anbieten."
+      },
+      "sources": ["knowledge"]
+    },
+    {
+      "id": "run-as-administrator",
+      "verdict": "harmful",
+      "tip": { "en": "Always start the game as administrator.", "de": "Starte das Spiel immer als Administrator." },
+      "why": {
+        "en": "It does not get faster by that. But the game and every mod in it may then change anything on your PC.",
+        "de": "Schneller wird es dadurch nicht. Dafür darf das Spiel, und jede Mod darin, alles auf deinem PC verändern."
+      },
+      "sources": ["knowledge"]
+    },
+    {
+      "id": "registry-network",
+      "verdict": "nothing",
+      "tip": {
+        "en": "Change NetworkThrottlingIndex and SystemResponsiveness in the registry.",
+        "de": "Ändere NetworkThrottlingIndex und SystemResponsiveness in der Registrierung."
+      },
+      "why": {
+        "en": "The values come from the time of Windows Vista and concern sound and network under heavy load. On a current Windows no gain in this game has been shown.",
+        "de": "Die Werte stammen aus der Zeit von Windows Vista und betreffen Ton und Netzwerk unter hoher Last. Auf einem aktuellen Windows ist kein Gewinn in diesem Spiel belegt."
+      },
+      "sources": ["knowledge"]
+    },
+    {
+      "id": "memory-cleaner",
+      "verdict": "harmful",
+      "tip": { "en": "Free the memory with a RAM cleaner.", "de": "Mach den Speicher mit einem RAM-Cleaner frei." },
+      "why": {
+        "en": "Such programs push data out of memory that the game needs a moment later. It then has to come back from the drive: pauses of up to 274 milliseconds were measured. Closing programs you do not need is the right way.",
+        "de": "Solche Programme werfen Daten aus dem Speicher, die das Spiel gleich wieder braucht. Die müssen dann vom Laufwerk zurück: Gemessen wurden Pausen bis 274 Millisekunden. Richtig ist, nicht benötigte Programme zu schließen."
+      },
+      "sources": ["bl4-fix"]
+    },
+    {
+      "id": "page-file-off",
+      "verdict": "harmful",
+      "tip": { "en": "Switch off the page file if you have enough RAM.", "de": "Schalte die Auslagerungsdatei ab, wenn du genug RAM hast." },
+      "why": {
+        "en": "Borderlands 4 reserves 25 to 27 GB. Without a page file Windows cannot promise that much on many PCs, and the game crashes.",
+        "de": "Borderlands 4 reserviert 25 bis 27 GB. Ohne Auslagerungsdatei kann Windows das auf vielen PCs nicht zusagen, und das Spiel stürzt ab."
+      },
+      "sources": ["bl4-fix"]
+    },
+    {
+      "id": "windowed-games",
+      "verdict": "nothing",
+      "tip": {
+        "en": "Switch on \"Optimizations for windowed games\" in Windows.",
+        "de": "Schalte in Windows „Optimierungen für Spiele im Fenstermodus“ ein."
+      },
+      "why": {
+        "en": "According to Microsoft this only concerns games with DirectX 10 and 11. Borderlands 4 uses DirectX 12, which already works the modern way.",
+        "de": "Das betrifft laut Microsoft nur Spiele mit DirectX 10 und 11. Borderlands 4 nutzt DirectX 12, das schon auf die moderne Art arbeitet."
+      },
+      "sources": ["windowed"]
+    }
+  ],
+  "guides": [
+    {
+      "id": "mouse-smoothing",
+      "name": { "en": "Direct mouse movement", "de": "Direkte Mausbewegung" },
+      "short": {
+        "en": "The game averages mouse movement over several frames. You can switch that off in its menu.",
+        "de": "Das Spiel mittelt Mausbewegungen über mehrere Bilder. Das kannst du in seinem Menü abschalten."
+      },
+      "steps": [
+        { "en": "Open the settings in Borderlands 4.", "de": "Öffne in Borderlands 4 die Einstellungen." },
+        { "en": "Go to the options for mouse and keyboard.", "de": "Geh zu den Optionen für Maus und Tastatur." },
+        { "en": "Set \"Mouse Smoothing\" to off.", "de": "Stell „Mausglättung“ auf aus." }
+      ]
+    },
+    {
+      "id": "skip-logos",
+      "name": { "en": "Skip the logos when starting from Steam", "de": "Logos beim Start über Steam überspringen" },
+      "short": {
+        "en": "FrameHunter's Play button can do this for you. If you start from Steam, add the option there once.",
+        "de": "Der Spielen-Knopf von FrameHunter kann das für dich. Startest du über Steam, trag die Option dort einmal ein."
+      },
+      "steps": [
+        {
+          "en": "Right-click Borderlands 4 in your Steam library and choose Properties.",
+          "de": "Klick in der Steam-Bibliothek mit rechts auf Borderlands 4 und wähle „Eigenschaften“."
+        },
+        {
+          "en": "Under General, paste the option into the field \"Launch options\".",
+          "de": "Füge die Option unter „Allgemein“ in das Feld „Startoptionen“ ein."
+        }
+      ],
+      "copy": "-NoStartupMovies"
+    },
+    {
+      "id": "nvidia-auto-shaders",
+      "needs": ["nvidia"],
+      "name": { "en": "Let the driver rebuild shaders while you are away", "de": "Den Treiber Shader bauen lassen, während du weg bist" },
+      "short": {
+        "en": "After a driver update all shaders have to be built again. The NVIDIA app can do that while the PC is idle.",
+        "de": "Nach einem Treiber-Update müssen alle Shader neu gebaut werden. Die NVIDIA App kann das erledigen, wenn der PC nichts tut."
+      },
+      "steps": [
+        {
+          "en": "Open the NVIDIA app and choose Graphics, then Global Settings.",
+          "de": "Öffne die NVIDIA App und wähle „Grafik“, dann die globalen Einstellungen."
+        },
+        { "en": "Open \"Shader Cache\".", "de": "Öffne „Shader-Cache“." },
+        {
+          "en": "Switch on \"Auto Shader Compilation\". With \"Compile Now\" in the menu with the three dots it starts at once.",
+          "de": "Schalte die automatische Shader-Kompilierung ein. Über das Menü mit den drei Punkten kannst du sie auch sofort starten."
+        }
+      ],
+      "caution": {
+        "en": "Needs driver 595.97 or newer and is still a beta. It renews shaders you already have, the first visit to a new area is not covered.",
+        "de": "Braucht Treiber 595.97 oder neuer und ist noch eine Beta. Sie erneuert vorhandene Shader, der erste Besuch eines neuen Gebiets ist nicht abgedeckt."
+      },
+      "url": "https://www.nvidia.com/en-us/geforce/news/nvidia-app-dlss-4-5-dynamic-multi-frame-generation-available-now/"
+    },
+    {
+      "id": "gpu-scheduling",
+      "name": { "en": "Switch on GPU scheduling", "de": "GPU-Planung einschalten" },
+      "short": {
+        "en": "DLSS frame generation only works with \"Hardware-accelerated GPU scheduling\" in Windows.",
+        "de": "Die DLSS-Frame-Generierung funktioniert nur mit „Hardwarebeschleunigte GPU-Planung“ in Windows."
+      },
+      "steps": [
+        { "en": "Open the Windows settings: System, Display, Graphics.", "de": "Öffne die Windows-Einstellungen: System, Bildschirm, Grafik." },
+        { "en": "Open the advanced or default graphics settings.", "de": "Öffne die erweiterten Grafikeinstellungen oder die Standardeinstellungen." },
+        {
+          "en": "Switch on \"Hardware-accelerated GPU scheduling\" and restart the PC.",
+          "de": "Schalte „Hardwarebeschleunigte GPU-Planung“ ein und starte den PC neu."
+        }
+      ],
+      "url": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/"
+    },
+    {
+      "id": "shaders-before-playing",
+      "name": { "en": "Build all shaders before playing", "de": "Alle Shader vor dem Spielen bauen" },
+      "short": {
+        "en": "SCSKiller is a free program by somebody else that prepares the game's shaders while the game is closed.",
+        "de": "SCSKiller ist ein kostenloses Programm von jemand anderem, das die Shader baut, während das Spiel geschlossen ist."
+      },
+      "steps": [
+        {
+          "en": "Download it only from its official page on GitHub: there are fakes.",
+          "de": "Lade es nur von der offiziellen Seite auf GitHub: Es gibt Fälschungen."
+        },
+        {
+          "en": "Start with the smallest mode and look at how large the cache gets.",
+          "de": "Fang mit dem kleinsten Modus an und schau, wie groß der Cache wird."
+        },
+        {
+          "en": "Record hitches with FrameHunter before and after. That shows whether it helps you.",
+          "de": "Nimm vorher und nachher Ruckler mit FrameHunter auf. So siehst du, ob es dir hilft."
+        }
+      ],
+      "caution": {
+        "en": "For this game users report caches of 32 to 64 GB and several hours of work. With less than 32 GB of memory a cache that large can make things worse.",
+        "de": "Bei diesem Spiel berichten Nutzer von 32 bis 64 GB Cache und mehreren Stunden Arbeit. Mit weniger als 32 GB Arbeitsspeicher kann ein so großer Cache alles verschlimmern."
+      },
+      "url": "https://github.com/BlueHeisenberg/SCSKiller"
+    },
+    {
+      "id": "optiscaler",
+      "name": { "en": "Another upscaler with OptiScaler", "de": "Anderer Upscaler mit OptiScaler" },
+      "short": {
+        "en": "A free add-on by somebody else that swaps the game's upscaler, for example for a newer FSR on AMD cards.",
+        "de": "Ein kostenloser Zusatz von jemand anderem, der den Upscaler des Spiels austauscht, etwa gegen ein neueres FSR auf AMD-Karten."
+      },
+      "steps": [
+        { "en": "Read the page about Borderlands 4 in its wiki first.", "de": "Lies zuerst die Seite über Borderlands 4 in seinem Wiki." },
+        {
+          "en": "Follow the steps there and note which files you copy into the game folder.",
+          "de": "Folge den Schritten dort und merk dir, welche Dateien du in den Spielordner kopierst."
+        },
+        { "en": "To remove it, delete exactly these files again.", "de": "Zum Entfernen löschst du genau diese Dateien wieder." }
+      ],
+      "caution": {
+        "en": "It hooks into the running game. 2K may interrupt the session for tools it does not permit. According to 2K accounts are not banned for that.",
+        "de": "Es klinkt sich in das laufende Spiel ein. 2K kann die Sitzung bei nicht erlaubten Programmen unterbrechen. Konten werden laut 2K deshalb nicht gesperrt."
+      },
+      "url": "https://github.com/optiscaler/OptiScaler/wiki/Borderlands-4"
+    },
+    {
+      "id": "ram-speed",
+      "name": { "en": "Run your memory at its full speed", "de": "Arbeitsspeicher mit vollem Tempo laufen lassen" },
+      "short": {
+        "en": "Many PCs run fast memory at the slow standard speed because a profile in the BIOS is not switched on.",
+        "de": "Viele PCs betreiben schnellen Speicher mit dem langsamen Standardtempo, weil im BIOS ein Profil nicht eingeschaltet ist."
+      },
+      "steps": [
+        {
+          "en": "The PC check shows the speed your memory runs at and the one it is made for.",
+          "de": "Der PC-Check zeigt, wie schnell dein Speicher läuft und wofür er gebaut ist."
+        },
+        {
+          "en": "If they differ, open the BIOS when the PC starts, mostly with Del or F2.",
+          "de": "Unterscheiden sie sich, öffne beim Start das BIOS, meist mit Entf oder F2."
+        },
+        {
+          "en": "Switch on the profile called XMP, DOCP or EXPO, save and restart.",
+          "de": "Schalte das Profil namens XMP, DOCP oder EXPO ein, speichere und starte neu."
+        }
+      ],
+      "caution": {
+        "en": "If the PC gets unstable afterwards, switch the profile off again.",
+        "de": "Wird der PC danach instabil, schalte das Profil wieder ab."
+      }
+    },
+    {
+      "id": "intel-bios",
+      "name": { "en": "Update the BIOS of 13th and 14th generation Intel PCs", "de": "BIOS bei Intel der 13. und 14. Generation aktualisieren" },
+      "short": {
+        "en": "Some of these processors crash with old BIOS versions. It looks like a mistake of the game or the graphics card.",
+        "de": "Manche dieser Prozessoren stürzen mit altem BIOS ab. Es sieht dann aus wie ein Fehler des Spiels oder der Grafikkarte."
+      },
+      "steps": [
+        {
+          "en": "Find the name of your mainboard: the PC check shows it.",
+          "de": "Finde den Namen deines Mainboards: Der PC-Check zeigt ihn."
+        },
+        {
+          "en": "Download the newest BIOS from the manufacturer's page and follow the instructions there.",
+          "de": "Lade das neueste BIOS von der Seite des Herstellers und folge der Anleitung dort."
+        }
+      ],
+      "caution": {
+        "en": "Never switch off the PC during a BIOS update.",
+        "de": "Schalte den PC während eines BIOS-Updates nie aus."
+      },
+      "url": "https://support.borderlands.com/hc/en-us/articles/44493923901971-Borderlands-4-PC-Troubleshooting-and-Optimization-Guide"
+    }
+  ]
+}

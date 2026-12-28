@@ -10,34 +10,21 @@ use crate::Result;
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "SystemSetting.ts")]
 pub enum SystemSetting {
-    /// NVIDIA profile of Borderlands 4, in megabytes.
+    /// NVIDIA driver, all programs, in megabytes. NVIDIA's own control panel offers it only for all programs, too.
     NvidiaShaderCache,
-    /// NVIDIA profile: 1 = prefer maximum performance.
+    /// NVIDIA driver, profile of Borderlands 4: 1 = prefer maximum performance.
     NvidiaPower,
-    /// NVIDIA profile: highest frame rate, 0 = no limit.
-    NvidiaFrameLimit,
-    /// NVIDIA profile: letter of the DLSS model as a number, 11 = K.
-    NvidiaDlssPreset,
     /// Windows: which graphics chip runs the game, 2 = the fast one.
     GraphicsChip,
-    /// Windows: "Optimizations for windowed games", 1 = on.
-    WindowedGames,
-    /// Game folder: `off` = the 2K and Gearbox clips are set aside.
-    LogoClips,
 }
 
 impl SystemSetting {
     pub fn accepts(self, value: &str) -> bool {
         let number = value.parse::<u32>().ok();
         match self {
-            Self::NvidiaShaderCache => {
-                matches!(number, Some(4096 | 8192 | 10240 | 16384 | 24576 | 32768 | 49152 | 65536 | 102_400))
-            }
-            Self::NvidiaPower | Self::WindowedGames => matches!(number, Some(0 | 1)),
-            Self::NvidiaFrameLimit => matches!(number, Some(0 | 30..=1000)),
-            Self::NvidiaDlssPreset => matches!(number, Some(10..=13)),
-            Self::GraphicsChip => matches!(number, Some(1 | 2)),
-            Self::LogoClips => value == "off",
+            Self::NvidiaShaderCache => matches!(number, Some(16_384 | 32_768 | 65_536 | 102_400)),
+            Self::NvidiaPower => number == Some(1),
+            Self::GraphicsChip => number == Some(2),
         }
     }
 }

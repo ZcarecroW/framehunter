@@ -10,7 +10,7 @@ catalogue             the signed list of optimizations and myths (data only)
 
 ## The change engine
 
-Every lasting change goes through one place, `src-tauri/src/changes/`.
+Every lasting change goes through one place, `crates/core/src/changes/`.
 
 1. **Plan** - switches become a list of single steps: target, value now, value then. The interface shows exactly this list.
 2. **Check** - game closed, files readable, nobody else owns the target, target inside the fixed allow list.

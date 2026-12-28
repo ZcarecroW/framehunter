@@ -8,7 +8,7 @@ Windows app (Tauri 2 + Rust, Vue 3 + Nuxt UI 4, fabula.vision stack) for optimiz
 ## Rules
 
 - **Never start Borderlands 4 or install anything into the game folder without the owner's go in the current session.** The game's files may be read.
-- Every lasting change to the user's system goes through `src-tauri/src/changes/`. No second way.
+- Every lasting change to the user's system goes through `crates/core/src/changes/`. No second way.
 - Targets are enums in Rust. No file path, registry key or command may come from the catalogue, a share code or a mod.
 - Mod files, crash reports, ini files and the catalogue are untrusted input: check lengths, never panic, never trust a path.
 - No code from GPL/AGPL projects (bl4-fix, NcsParser, SCSKiller, OptiScaler). Facts from their documentation are fine, with credit.

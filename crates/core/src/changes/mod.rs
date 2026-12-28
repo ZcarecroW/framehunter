@@ -73,7 +73,7 @@ pub enum Target {
 }
 
 impl Target {
-    fn file(&self) -> Option<IniFile> {
+    pub fn file(&self) -> Option<IniFile> {
         match self {
             Self::Ini { file, .. } => Some(*file),
             Self::Profile { .. } => Some(IniFile::DeviceProfiles),
@@ -268,6 +268,12 @@ impl Engine {
         Ok(counts.into_iter().map(|(id, count)| (id, state(count))).collect())
     }
 
+    /// The game writes its menu file at the first start. Before that its options cannot be changed: a file of ours would
+    /// make the game believe it had been set up already.
+    pub fn has_menu_file(&self) -> bool {
+        self.config.join(IniFile::GameUserSettings.file_name()).is_file()
+    }
+
     /// The value a target has now.
     pub fn current(&self, target: &Target) -> Result<Option<String>> {
         self.value(&mut Desk::default(), target)
@@ -386,6 +392,9 @@ impl Engine {
         for switch in on {
             for (target, value) in &switch.steps {
                 check_allowed(target, value)?;
+                if target.file() == Some(IniFile::GameUserSettings) && !self.has_menu_file() {
+                    return Err(Error::StartGameFirst);
+                }
                 if let Some(other) = records.iter().find(|r| r.switch != switch.id && r.target.same(target)) {
                     return Err(Error::Invalid(format!("{} already sets this value", other.switch)));
                 }

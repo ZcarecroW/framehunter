@@ -38,6 +38,33 @@ Full table of what each option sets: `references/graphics-options.md`.
 
 Text is ASCII/UTF-8 or UTF-16 with BOM: keep the encoding and line ends you found. Section names must match exactly. A `;` starts a comment.
 
+### Names in the menu (**file**, `Localization/Game/<language>/Game.locres`)
+
+| Option in the files | English menu | German menu |
+|---|---|---|
+| `Lumen` | Lighting Quality | Lichtqualität |
+| `Reflections` | Reflections Quality | Reflexionsqualität |
+| `Shadows` | Shadow Quality | Schattenqualität |
+| `DirectionalShadows` | Directional Shadow Quality | Punktschattenqualität |
+| `VolumetricCloudShadows` | Volumetric Cloud Shadows | Volumetrische Wolkenschatten |
+| `Fog` | Volumetric Fog | Volumetrischer Nebel |
+| `VolumetricCloud` | Volumetric Cloud | Volumetrische Wolken |
+| `Foliage` | Foliage Density | Laubdichte |
+| `NaniteQuality` | Vegetation Sway Distance ("Geometry Quality" at release) | Vegatationseinfluss-Distanz |
+| `MaterialsQuality` | Shading Quality | Shading-Qualität |
+| `PostProcessQuality` | Post-Process Quality | Nachbearbeitungsqualität |
+| `Textures` | Texture Pool | Texturpool |
+| `Upscaling` | Upscaling Quality | Upscaling-Qualität |
+| `DepthOfField` | Depth Of Field | Tiefenschärfe |
+
+What the game's own descriptions add (**official**): cloud shadows have "a big impact on GPU performance", the sway distance "a high impact on GPU";
+without an upscaling method the upscaling quality is overridden to full resolution; lowering the frame limit "may alleviate issues such as
+stuttering"; mouse smoothing is a menu option of its own, so the `Input.ini` line is not needed.
+
+`GraphicsSettings` holds **only what differs from the preset** in `ActiveGraphicsPreset` (methods `HasOverridenGraphicsSettings`,
+`RevertGraphicsSetting`, **exe**). The present level is therefore: the entry in the map, else the level of the preset. Presets never set
+`Textures` and `Upscaling`; the game picks those from its benchmark.
+
 `GameUserSettings.ini` fields (class layout from a public SDK dump): `ActiveGraphicsPreset`, `GraphicsSettings` (a map: option name -> level
 name, the names of the reference table), `IsFrameGenerationEnabled`, `FramesToGenerate`, `ReflexMode`, `ShowFPSMode`, `BaseFOV`,
 `MotionBlurAmount`, `BlackLevel`, `UseHighRefreshRatePerfTargets`, `BestGraphicsPreset`, `BestUpscalingPreset`, plus Unreal's own
