@@ -1,0 +1,35 @@
+use std::path::{Path, PathBuf};
+
+/// Each kind has its own explanation in the interface; the English text here is the detail for logs and reports.
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("Borderlands 4 is running")]
+    GameRunning,
+    #[error("the store is still updating or checking Borderlands 4")]
+    GameBusy,
+    #[error("Borderlands 4 was not found")]
+    GameMissing,
+    /// Windows refuses the write: missing rights, another program, or Controlled Folder Access.
+    #[error("Windows does not allow writing to {0}")]
+    Blocked(PathBuf),
+    #[error("{path}: {source}")]
+    Io { path: PathBuf, source: std::io::Error },
+    #[error("{path} is damaged: {reason}")]
+    Damaged { path: PathBuf, reason: String },
+    #[error("not allowed: {0}")]
+    NotAllowed(String),
+    #[error("{0}")]
+    Invalid(String),
+    #[error(transparent)]
+    Files(#[from] bl4_files::Error),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// Turns "access denied" into the answer that helps, everything else into an I/O error with its path.
+pub fn at(path: &Path) -> impl FnOnce(std::io::Error) -> Error + '_ {
+    move |source| match source.kind() {
+        std::io::ErrorKind::PermissionDenied => Error::Blocked(path.to_path_buf()),
+        _ => Error::Io { path: path.to_path_buf(), source },
+    }
+}

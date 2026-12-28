@@ -88,11 +88,44 @@ impl Ini {
             self.lines[i] = if head.is_empty() { line } else { head + value };
             return old;
         }
+        self.append(section, line);
+        None
+    }
+
+    /// Behind the last line of the section that is not blank.
+    fn append(&mut self, section: &str, line: String) {
         self.add_section(section);
         let place = self.lines_of(section).filter(|i| !self.lines[*i].trim().is_empty()).last();
         let place = place.or_else(|| self.lines.iter().rposition(|l| is_section(l, section)));
         self.lines.insert(place.map_or(self.lines.len(), |i| i + 1), line);
+    }
+
+    /// Value of one item in a list such as `+CVars=r.Fog=0`: key `CVars`, item `r.Fog`.
+    pub fn get_item(&self, section: &str, key: &str, item: &str) -> Option<&str> {
+        self.item_position(section, key, item).and_then(|i| list_item(&self.lines[i], key)).map(|(_, v)| v)
+    }
+
+    pub fn set_item(&mut self, section: &str, key: &str, item: &str, value: &str) -> Option<String> {
+        let line = format!("+{key}={item}={value}");
+        if let Some(i) = self.item_position(section, key, item) {
+            let old = list_item(&self.lines[i], key).map(|(_, v)| v.to_owned());
+            self.lines[i] = line;
+            return old;
+        }
+        self.append(section, line);
         None
+    }
+
+    pub fn remove_item(&mut self, section: &str, key: &str, item: &str) -> Option<String> {
+        let i = self.item_position(section, key, item)?;
+        let line = self.lines.remove(i);
+        list_item(&line, key).map(|(_, v)| v.to_owned())
+    }
+
+    fn item_position(&self, section: &str, key: &str, item: &str) -> Option<usize> {
+        self.lines_of(section)
+            .filter(|i| list_item(&self.lines[*i], key).is_some_and(|(name, _)| name.eq_ignore_ascii_case(item)))
+            .last()
     }
 
     pub fn has_section(&self, section: &str) -> bool {
@@ -158,6 +191,15 @@ fn section_name(line: &str) -> Option<&str> {
 
 fn is_section(line: &str, section: &str) -> bool {
     section_name(line).is_some_and(|name| name.eq_ignore_ascii_case(section))
+}
+
+/// `+CVars=r.Fog=0` -> (`r.Fog`, `0`)
+fn list_item<'a>(line: &'a str, key: &str) -> Option<(&'a str, &'a str)> {
+    let (name, value) = key_value(line)?;
+    if !name.trim_start_matches(['+', '.']).eq_ignore_ascii_case(key) {
+        return None;
+    }
+    value.split_once('=').map(|(item, value)| (item.trim(), value.trim()))
 }
 
 /// Comments start with `;`. Behind a value only a `;` after white space or at its start begins one, because values such
@@ -286,6 +328,21 @@ mod tests {
             }
             assert_eq!(String::from_utf8(ini.to_bytes()).unwrap(), start);
         }
+    }
+
+    #[test]
+    fn list_items_are_changed_one_by_one() {
+        let start = "[Windows DeviceProfile]\n+CVars=r.Fog=1\nCVars=r.Other=2 ; note\n+Else=r.Fog=9\n";
+        let mut ini = Ini::parse(start.as_bytes());
+        let s = "Windows DeviceProfile";
+        assert_eq!(ini.get_item(s, "CVars", "r.fog"), Some("1"));
+        assert_eq!(ini.get_item(s, "CVars", "r.Other"), Some("2"));
+        assert_eq!(ini.set_item(s, "CVars", "r.New", "3"), None);
+        assert_eq!(ini.set_item(s, "CVars", "r.Fog", "0").as_deref(), Some("1"));
+        assert_eq!(ini.set_item(s, "CVars", "r.Fog", "1").as_deref(), Some("0"));
+        assert_eq!(ini.remove_item(s, "CVars", "r.New").as_deref(), Some("3"));
+        assert_eq!(ini.remove_item(s, "CVars", "r.New"), None);
+        assert_eq!(String::from_utf8(ini.to_bytes()).unwrap(), start);
     }
 
     #[test]

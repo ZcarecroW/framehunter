@@ -9,6 +9,7 @@ Interview with the project owner, 2026-12-29, after the research of 2026-12-28. 
 | Core | Autopilot on the start page plus a catalogue in which every change has its own switch |
 | First priority | Stutters and hitches |
 | Reach | Game settings and config files, Windows settings, NVIDIA driver profile for this game, game folder clean-up. Third-party add-ons (OptiScaler, SCSKiller) only as explained links, never bundled or installed |
+| Outside the game | Everything outside Borderlands 4 (Windows settings, NVIDIA profile, power plan or refresh rate while playing) is **off by default**, stands in its own section and is never part of the autopilot's plan: it is not the focus (2026-12-29) |
 | While playing | Play button that prepares the PC, starts the game and restores everything; a tray watcher as an option |
 | Measuring | "Stutter hunter": records from outside with PresentMon, names the cause of each hitch, plus a guided before/after test |
 | Staying current | Signed list of optimizations from this repository, loaded automatically; after a game patch every switch is checked against the new version |

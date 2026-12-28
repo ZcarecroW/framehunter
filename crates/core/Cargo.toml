@@ -1,0 +1,30 @@
+[package]
+name = "framehunter-core"
+version = "0.1.0"
+description = "FrameHunter without a window: changes, catalogue, PC facts, mods, measuring"
+authors = ["ZcarecroW"]
+edition = "2024"
+rust-version = "1.101"
+license = "MIT"
+publish = false
+
+[dependencies]
+bl4-files = { path = "../bl4-files", version = "0.1.0" }
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+ts-rs = { version = "12", features = ["serde-compat"] }
+
+[target.'cfg(windows)'.dependencies]
+# The version Tauri 2.13 uses, so that the app contains it once.
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+] }
