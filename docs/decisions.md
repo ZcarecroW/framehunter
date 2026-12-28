@@ -12,6 +12,7 @@ Interview with the project owner, 2026-12-29, after the research of 2026-12-28. 
 | While playing | Play button that prepares the PC, starts the game and restores everything; a tray watcher as an option |
 | Measuring | "Stutter hunter": records from outside with PresentMon, names the cause of each hitch, plus a guided before/after test |
 | Staying current | Signed list of optimizations from this repository, loaded automatically; after a game patch every switch is checked against the new version |
+| App updates | "Check for updates" in the menu at any time, plus automatic checks at an interval the user sets: every start, daily, weekly, monthly or never (2026-12-29). The optimization list follows the same setting |
 | Myths | Own page with the proof why popular tips do nothing or are risky; they cannot be switched on; leftovers of other tools can be cleaned up |
 | Explanations | One plain sentence first, everything else to unfold: what you notice, gain, risk, proof with sources, exact lines |
 | Pictures | None |

@@ -1,0 +1,23 @@
+[package]
+name = "bl4-files"
+version = "0.1.0"
+description = "Reads Borderlands 4's own files: paks, IoStore index, layered Unreal configuration, names in the executable"
+authors = ["ZcarecroW"]
+edition = "2024"
+rust-version = "1.101"
+license = "MIT"
+publish = false
+
+[dependencies]
+memchr = "2"
+oozextract = "0.5.8"
+thiserror = "2"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
