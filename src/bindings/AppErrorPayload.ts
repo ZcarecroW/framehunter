@@ -4,4 +4,4 @@ import type { AppErrorKind } from "./AppErrorKind";
 /**
  * Serialized shape of [`AppError`], exported to `src/bindings/AppErrorPayload.ts`.
  */
-export type AppErrorPayload = { kind: AppErrorKind, message: string, };
+export type AppErrorPayload = { kind: AppErrorKind, message: string, path: string | null, };

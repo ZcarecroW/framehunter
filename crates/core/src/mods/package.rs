@@ -59,7 +59,7 @@ pub struct ModAbout {
 /// A mod in a download that can be installed on its own.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "FoundMod.ts")]
+#[ts(export, export_to = "FoundMod.ts", rename = "FoundMod")]
 pub struct Found {
     pub name: String,
     pub kind: ModKind,

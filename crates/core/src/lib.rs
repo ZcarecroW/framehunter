@@ -18,6 +18,8 @@ pub mod pc;
 pub mod play;
 pub mod saves;
 pub mod share;
+#[cfg(feature = "testing")]
+pub mod testing;
 pub mod updates;
 
 pub use error::{Error, Result};

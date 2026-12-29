@@ -120,7 +120,7 @@ impl GameFacts {
 }
 
 /// Every name the catalogue mentions.
-fn names(list: &Catalogue) -> BTreeSet<String> {
+pub(crate) fn names(list: &Catalogue) -> BTreeSet<String> {
     let mut names: BTreeSet<String> = list.myths.iter().flat_map(|m| m.missing.iter().cloned()).collect();
     for step in list.tweaks.iter().flat_map(|t| &t.variants).flat_map(|v| &v.steps) {
         match step.target() {

@@ -72,27 +72,33 @@ fn constants(head: &[u8]) -> std::result::Result<(u32, u32), String> {
     Err("has no constants".into())
 }
 
+/// The smallest program with these constants, for tests here and in other crates.
+#[cfg(any(test, feature = "testing"))]
+pub fn build(constants: &[u8]) -> Vec<u8> {
+    let mut d = vec![0u8; 0x40];
+    d[0x3c] = 0x40;
+    d.extend(b"PE\0\0\x64\x86\x02\0");
+    d.extend([0u8; 12]);
+    d.extend([0, 0, 0, 0]); // no optional header
+    for (name, size, at) in [(b".text\0\0\0", 0u32, 0u32), (b".rdata\0\0", constants.len() as u32, 512)] {
+        d.extend(name);
+        d.extend([0u8; 8]);
+        d.extend(size.to_le_bytes());
+        d.extend(at.to_le_bytes());
+        d.extend([0u8; 16]);
+    }
+    d.resize(512, 0);
+    d.extend(constants);
+    d
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn exe(constants: &[u8]) -> tempfile::NamedTempFile {
-        let mut d = vec![0u8; 0x40];
-        d[0x3c] = 0x40;
-        d.extend(b"PE\0\0\x64\x86\x02\0");
-        d.extend([0u8; 12]);
-        d.extend([0, 0, 0, 0]); // no optional header
-        for (name, size, at) in [(b".text\0\0\0", 0u32, 0u32), (b".rdata\0\0", constants.len() as u32, 512)] {
-            d.extend(name);
-            d.extend([0u8; 8]);
-            d.extend(size.to_le_bytes());
-            d.extend(at.to_le_bytes());
-            d.extend([0u8; 16]);
-        }
-        d.resize(512, 0);
-        d.extend(constants);
         let file = tempfile::NamedTempFile::new().unwrap();
-        std::fs::write(file.path(), d).unwrap();
+        std::fs::write(file.path(), build(constants)).unwrap();
         file
     }
 

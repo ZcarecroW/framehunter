@@ -4,7 +4,7 @@ import type { ModKind } from "./ModKind";
 /**
  * A mod in the game folder that FrameHunter did not put there.
  */
-export type Foreign = { name: string, kind: ModKind, 
+export type ForeignMod = { name: string, kind: ModKind, 
 /**
  * Belongs to Vortex, which puts it back when it is missing.
  */

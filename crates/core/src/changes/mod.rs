@@ -104,7 +104,7 @@ pub struct Switch {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "ChangeRecord.ts")]
+#[ts(export, export_to = "ChangeRecord.ts", rename = "ChangeRecord")]
 pub struct Record {
     pub switch: String,
     pub target: Target,

@@ -21,7 +21,7 @@ const AT_ONCE: usize = 6;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "DatabaseEntry.ts")]
+#[ts(export, export_to = "DatabaseEntry.ts", rename = "DatabaseEntry")]
 pub struct Entry {
     pub id: String,
     pub name: String,

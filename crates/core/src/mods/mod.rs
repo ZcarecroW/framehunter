@@ -73,7 +73,7 @@ pub enum ModState {
 /// A mod in the game folder that FrameHunter did not put there.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "ForeignMod.ts")]
+#[ts(export, export_to = "ForeignMod.ts", rename = "ForeignMod")]
 pub struct Foreign {
     pub name: String,
     pub kind: ModKind,

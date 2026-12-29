@@ -1,6 +1,8 @@
 [env]
 # ts-rs writes the TypeScript bindings here when `cargo test` runs (from the app root or src-tauri).
 TS_RS_EXPORT_DIR = { value = "src/bindings", relative = true }
+# Every number that crosses to the interface stays below 2^53.
+TS_RS_LARGE_INT = "number"
 
 # Exploit protection of the exe: checked indirect calls (Control Flow Guard) and hardware shadow
 # stacks (CET, x64 only).

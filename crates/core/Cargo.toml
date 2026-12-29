@@ -8,12 +8,17 @@ rust-version = "1.101"
 license = "MIT"
 publish = false
 
+[features]
+# A complete small fake of the game: `cargo run --example fake_game --features testing -- <folder>`
+testing = ["bl4-files/testing"]
+
 [dependencies]
 bl4-files = { path = "../bl4-files", version = "0.1.0" }
 log = "0.4"
 minisign-verify = "0.3"
 # Windows' own TLS: Windows Update keeps it current
 reqwest = { version = "0.13", default-features = false, features = ["native-tls-no-alpn", "system-proxy"] }
+semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
@@ -58,3 +63,7 @@ winreg = "0.56"
 # Reading the installed game takes half a minute without optimization.
 [profile.dev.package."*"]
 opt-level = 2
+
+[[example]]
+name = "fake_game"
+required-features = ["testing"]

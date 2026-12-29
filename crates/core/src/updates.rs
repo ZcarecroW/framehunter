@@ -1,5 +1,8 @@
 //! A newer list of optimizations from the project's repository. It only counts with a valid signature and a higher
 //! number; whatever is wrong with it, the present list stays.
+//!
+//! And which release of the program is the newest. Loading and installing it is the work of Tauri's updater, which checks
+//! the signature of the installer.
 
 use std::path::Path;
 
@@ -14,6 +17,51 @@ const KEY: &str = "RWRFN3ugwADWMCuz3D+rpND5wi0SpYLvLXqaqxOX78rJhnU1bSkiD+DY";
 const ADDRESS: &str = "https://raw.githubusercontent.com/ZcarecroW/framehunter/main/catalogue/catalogue.json";
 const LIST: &str = "catalogue.json";
 const SIGNATURE: &str = "catalogue.json.minisig";
+
+const RELEASES: &str = "https://api.github.com/repos/ZcarecroW/framehunter/releases?per_page=20";
+/// The file Tauri's updater reads.
+const MANIFEST: &str = "latest.json";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppRelease {
+    pub version: String,
+    /// Address of its `latest.json`.
+    pub manifest: String,
+    pub page: String,
+}
+
+/// The newest release above the running version. GitHub's own "latest" link leaves out pre-releases, so somebody with an
+/// alpha would never hear of the next one: whoever runs a pre-release is offered them, everybody else is not.
+pub async fn newest_app(net: &Net, running: &str) -> Result<Option<AppRelease>> {
+    Ok(pick(net.json(RELEASES).await?, running))
+}
+
+#[derive(serde::Deserialize)]
+struct Release {
+    tag_name: String,
+    html_url: String,
+    draft: bool,
+    prerelease: bool,
+    assets: Vec<Asset>,
+}
+
+#[derive(serde::Deserialize)]
+struct Asset {
+    name: String,
+    browser_download_url: String,
+}
+
+fn pick(releases: Vec<Release>, running: &str) -> Option<AppRelease> {
+    let running = semver::Version::parse(running).ok()?;
+    let candidates = releases.into_iter().filter(|r| !r.draft && (!r.prerelease || !running.pre.is_empty()));
+    let newer = candidates.filter_map(|release| {
+        let version = semver::Version::parse(release.tag_name.trim_start_matches('v')).ok()?;
+        let manifest = release.assets.into_iter().find(|a| a.name == MANIFEST)?.browser_download_url;
+        let one = AppRelease { version: version.to_string(), manifest, page: release.html_url };
+        (version > running).then_some((version, one))
+    });
+    newer.max_by(|a, b| a.0.cmp(&b.0)).map(|(_, release)| release)
+}
 
 /// The best list at hand: the built-in one, or a newer one loaded before.
 pub fn current(data: &Path) -> Result<Catalogue> {
@@ -86,6 +134,38 @@ mod tests {
         let list = verified(TEXT.as_bytes(), SIGNED.as_bytes(), KEY)
             .expect("the list has changed: run `pnpm catalogue:sign`");
         assert_eq!(list.serial, Catalogue::built_in().unwrap().serial);
+    }
+
+    #[test]
+    fn alphas_are_only_for_people_with_an_alpha() {
+        let release = |tag: &str, prerelease, draft| Release {
+            tag_name: tag.into(),
+            html_url: format!("https://github.com/{tag}"),
+            draft,
+            prerelease,
+            assets: vec![Asset {
+                name: MANIFEST.into(),
+                browser_download_url: format!("https://github.com/{tag}/x"),
+            }],
+        };
+        let all = || {
+            let mut all = vec![
+                release("v0.1.0-alpha.2", true, false),
+                release("v0.1.0-alpha.10", true, false),
+                release("v0.1.0-alpha.11", true, true),
+                release("nightly", true, false),
+            ];
+            all.push(Release { assets: Vec::new(), ..release("v9.0.0", false, false) });
+            all
+        };
+        let version = |list, running| pick(list, running).map(|r| r.version);
+        assert_eq!(version(all(), "0.1.0-alpha.1").as_deref(), Some("0.1.0-alpha.10"));
+        assert_eq!(version(all(), "0.1.0-alpha.10"), None);
+        assert_eq!(version(all(), "0.0.9"), None, "a finished version stays with finished versions");
+        let mut later = all();
+        later.push(release("v0.1.0", false, false));
+        assert_eq!(version(later, "0.1.0-alpha.10").as_deref(), Some("0.1.0"), "and an alpha moves on to it");
+        assert_eq!(version(Vec::new(), "0.1.0"), None);
     }
 
     #[test]

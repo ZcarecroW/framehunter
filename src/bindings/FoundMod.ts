@@ -5,7 +5,7 @@ import type { ModKind } from "./ModKind";
 /**
  * A mod in a download that can be installed on its own.
  */
-export type Found = { name: string, kind: ModKind, about: ModAbout, bytes: number, 
+export type FoundMod = { name: string, kind: ModKind, about: ModAbout, bytes: number, 
 /**
  * The name it had, if the game would not have loaded it under that one.
  */

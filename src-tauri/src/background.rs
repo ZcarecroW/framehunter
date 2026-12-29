@@ -482,8 +482,13 @@ pub mod tray {
     /// the main thread - fabula-tauri background-apps.md).
     pub fn create(app: &AppHandle) -> tauri::Result<()> {
         let german = tauri_plugin_os::locale().is_some_and(|l| l.to_ascii_lowercase().starts_with("de"));
+        let play = if german { "Borderlands 4 spielen" } else { "Play Borderlands 4" };
+        let updates = if german { "Nach Updates suchen" } else { "Check for updates" };
         let menu = MenuBuilder::new(app)
             .item(&MenuItemBuilder::with_id("show", if german { "Öffnen" } else { "Open" }).build(app)?)
+            .item(&MenuItemBuilder::with_id("play", play).build(app)?)
+            .separator()
+            .item(&MenuItemBuilder::with_id("updates", updates).build(app)?)
             .separator()
             .item(&MenuItemBuilder::with_id("quit", if german { "Beenden" } else { "Quit" }).build(app)?)
             .build()?;
@@ -493,6 +498,17 @@ pub mod tray {
             .show_menu_on_left_click(false)
             .on_menu_event(|app, event| match event.id().as_ref() {
                 "show" => show(app),
+                "play" => {
+                    if let Err(error) = crate::session::play(app.clone(), false) {
+                        log::warn!("play from the tray: {error}");
+                        show(app);
+                    }
+                }
+                // The settings page checks and shows the result
+                "updates" => {
+                    show(app);
+                    super::deliver(app, "app://check-updates", serde_json::Value::Null);
+                }
                 "quit" => quit(app),
                 _ => {}
             })
