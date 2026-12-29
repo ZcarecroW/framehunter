@@ -99,11 +99,18 @@
     "windows": "Windows"
   },
   "home": {
-    "autopilot": "Optimierungen",
-    "autopilotOff": "Sag, was dir wichtig ist. FrameHunter schlägt vor, was zu deinem PC passt.",
-    "autopilotOn": "Eine Optimierung ist aktiv. Dein Ziel: {goal}. | {n} Optimierungen sind aktiv. Dein Ziel: {goal}.",
-    "autopilotStart": "Vorschläge ansehen",
-    "autopilotLook": "Ansehen"
+    "optimizations": "Optimierungen",
+    "optimizationsText": "Sag, was dir wichtig ist. FrameHunter schlägt vor, was zu deinem PC passt.",
+    "suggestions": "Vorschläge ansehen",
+    "on": "{n} aktiv",
+    "goal": "Dein Ziel: {goal}",
+    "look": "Ansehen",
+    "stutters": "Ruckler",
+    "stuttersText": "Nimm eine Runde auf. FrameHunter zeigt dir, wo es gehakt hat und woran es lag.",
+    "record": "Zur Aufnahme",
+    "hitches": "{n} pro Minute",
+    "fps": "{n} Bilder/s",
+    "evaluate": "Auswerten"
   },
   "play": {
     "title": "Borderlands 4",
@@ -253,6 +260,7 @@
     "text": "Deine Optimierungen als eine Zeile Text. Einstellungen außerhalb des Spiels sind nie dabei.",
     "mine": "Mein Setup",
     "mineHelp": "Freunde fügen die Zeile in ihrem FrameHunter ein.",
+    "nothing": "Noch ist keine Optimierung an, die du teilen könntest.",
     "theirs": "Setup von jemand anderem",
     "placeholder": "Hier einfügen",
     "broken": "Die Zeile ist nicht vollständig. Kopier sie noch einmal ganz.",

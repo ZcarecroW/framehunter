@@ -72,6 +72,18 @@ older copies stay on disk unused. So:
 
 Paks are version 11 with an open index and Oodle compression; `.utoc` is version 8, not encrypted, signed or split.
 
+### What of the 189 GB is never read (**file**, build 26007962; `bl4-inspect waste` measures yours)
+
+- **Old copies: 67 GB.** Chunk ids that a container with a higher patch number brings again; most of it in pak chunk 7 (52 of 61 GB). 2,783 ids stand twice on
+  their best rank (two pak chunks, same patch): which one wins is unknown, keep both.
+- **Voices: 7.8-9.4 GB per language**, each in its own pak chunk: 3 English(US), 10 Chinese(Simplified), 11 French(France), 12 German, 13 Italian, 14 Japanese,
+  15 Korean, 16 Spanish(Spain). `.wem` files under `OakGame/Content/WwiseAudio/Media/<language>/`; files directly in `Media/` have no language.
+- `DefaultLanguage=English(US)` in `DefaultGame.ini`; without the English voices the first mission stops with "required content" (**community**, bl-slim).
+- The menu option is called "Audio Language" / "Audio-Sprache". It is stored in the profile save (`DialogLanguage`), in no ini file: a tool cannot look it up.
+- Room comes back with holes in the files (`FSCTL_SET_SPARSE`, `FSCTL_SET_ZERO_DATA`; names and lengths stay, so the store sees no difference). Holes from 1 MB up
+  catch 97 % of it in about 3,000 places. A chunk always starts with a new compression block, so its blocks belong to nobody else. The game brings no
+  DirectStorage library, so nothing is lost by sparse files, which Windows excludes from BypassIO. Undo: verify the files in the store.
+
 ## Tools and licences
 
 | Tool | For | Licence |

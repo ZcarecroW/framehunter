@@ -89,12 +89,16 @@ fn game_pak(game: &Path, name: &str, files: &[(&str, &[u8])], chunks: &[([u8; 12
 }
 
 /// What a user has after some days, next to the fake game: two recordings, a loaded mod database, a downloaded mod in
-/// `<root>/Downloads`, the lines of a tweak package. `data`: the app's own folder.
+/// `<root>/Downloads`, the lines of a tweak package, a crash. `data`: the app's own folder.
 pub fn fake_days(root: &Path, data: &Path) -> Result<()> {
     let package = "; Ultimate Engine.ini\r\n[SystemSettings]\r\nr.UseAsyncShaderPrecompilation=1\r\n\
         r.ParallelShaderCompile=1\r\nr.Fake=1\r\nr.Fake.Fog=0\r\ngbx.Wind.Active=1\r\n";
-    let config = root.join("Saved/Config/Windows");
-    files::write(&config.join(IniFile::Engine.file_name()), package.as_bytes())?;
+    let saved = root.join("Saved");
+    files::write(&saved.join("Config/Windows").join(IniFile::Engine.file_name()), package.as_bytes())?;
+    let crash = "<FGenericCrashContext><RuntimeProperties><CrashType>Crash</CrashType><ErrorMessage>Out of video memory \
+        trying to allocate a rendering resource.</ErrorMessage><SecondsSinceStart>4521</SecondsSinceStart>\
+        </RuntimeProperties></FGenericCrashContext>";
+    files::write(&saved.join("Crashes/UECC-Windows-1/CrashContext.runtime-xml"), crash.as_bytes())?;
     let recordings = Recordings::new(data);
     let start = now() - 86_400;
     for (id, note, frame, hitch_every) in

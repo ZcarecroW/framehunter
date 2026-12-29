@@ -113,7 +113,9 @@ fn waste(game: &Install) -> Outcome {
     let print = |what: &str, list: &[Waste]| {
         let bytes: u64 = list.iter().map(Waste::bytes).sum();
         let holes: usize = list.iter().map(|w| w.holes.len()).sum();
-        println!("{:>8.2} GB  {what} ({} files, {holes} places)", bytes as f64 / 1e9, list.len());
+        // GB as Windows counts them
+        let size = bytes as f64 / f64::from(1 << 30);
+        println!("{size:>8.2} GB  {what} ({} files, {holes} places)", list.len());
     };
     print("replaced by patches", &waste::old_copies(&paks).map_err(text)?);
     for (language, list) in waste::voices(&paks).map_err(text)? {

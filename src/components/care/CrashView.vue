@@ -29,7 +29,7 @@ const actions = (kind: CrashKind): ButtonProps[] => HELP[kind].map((one) => ({ l
   <div class="space-y-6" data-testid="crashes">
     <p class="max-w-prose text-muted">{{ t('crashes.intro') }}</p>
     <ul v-if="crashes?.length" class="space-y-3">
-      <li v-for="crash in crashes" :key="crash.time" class="surface flex gap-4 p-5">
+      <li v-for="(crash, i) in crashes" :key="i" class="surface flex gap-4 p-5">
         <UIcon name="nucleo:skull" class="mt-0.5 size-5 shrink-0 text-muted" />
         <div class="min-w-0 flex-1 space-y-2">
           <div>

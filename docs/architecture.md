@@ -31,7 +31,22 @@ Undo looks at the present value first:
 identical file is reported as "exactly as before".
 
 Targets are an enum in the program, never a path or registry key from the catalogue: ini value (fixed files, sections and name patterns), graphics option,
-NVIDIA setting, Windows setting, game file action.
+NVIDIA setting, Windows setting.
+
+## Cleaning up
+
+**Lines of other tools** (`changes/cleaning.rs`, `leftovers.rs`): every line in the user's ini files that neither the game nor a switch has written is looked up
+in the installed game: does the program know the name, does the menu overrule it, does the game have the value anyway? Taking lines out goes through the change
+engine. A cleaning keeps a copy and can be undone later, also when the file has changed since: the lines return to where they stood.
+
+**Disk space** (`bl4-files/src/waste.rs`, `space.rs`): the only thing FrameHunter cannot take back itself, so it asks first and names the way back (the store
+downloads the data again). It never deletes a file. It makes holes (NTFS sparse ranges) where
+
+- an IoStore chunk lies that a container with a higher patch number brings again. The same rank keeps both copies, mods do not count;
+- recorded voices of a language lie that the user has given up. English stays, the game falls back to it.
+
+Names, lengths and times of the files stay. An unknown container layout is refused instead of guessed. The places are worked out anew right before.
+Check with real files: `empties_a_copy_of_the_game` in `space.rs` works on a copy.
 
 ## Catalogue
 
@@ -62,7 +77,7 @@ the game folder. The app deletes a file only when it put it there and the hash s
 | pak, with or without `.utoc/.ucas` | `OakGame/Content/Paks` | index readable, name and patch number, paths replaced, conflicts, chunk number |
 | Python SDK mod | `sdk_mods` | one root folder = file name, supported game, dependencies, what its code uses |
 | Python SDK | game folder | official release, published SHA-256, file list for clean removal |
-| ini pack | nothing is copied | each line is explained and can be taken over as own switches |
+| ini pack | refused | with a hint to FrameHunter's own switches |
 | anything else | refused | with the reason |
 
 Archives are unpacked with limits (size, count, ratio) and without absolute paths, `..`, links or device names. Programs and scripts inside are reported.
@@ -75,9 +90,11 @@ difference real only when it is larger than the spread.
 
 ## Play session
 
-Temporary things (power plan, refresh rate, holding back chosen programs) are written to `session.json` **before** they are done, so that a crash or power cut
-can be repaired at the next start. They end with the game.
+Back up the saves, ask chosen programs to close (never by force), take the mods out for once if wanted, start the game through its store, wait, look for a
+crash, open the programs again, put the mods back. Mods that are taken out are marked on disk, so that they come back even if the PC goes off meanwhile.
+Power plan and refresh rate are not touched: the PC check says when they are wrong and opens the page of Windows.
 
 ## Administrator rights
 
-The app runs without them. Steps that need them start a second copy of the program with one fixed task, after a dialog that names it.
+The app runs without them. Two steps need them, each after a question of Windows: PresentMon while it records, and `net.exe` for the one-time permission to
+record without asking (membership in "Performance Log Users"). FrameHunter itself never runs as administrator.

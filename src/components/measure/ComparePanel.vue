@@ -52,10 +52,10 @@ const verdict = computed(() => {
     <div class="surface space-y-5 p-5">
       <div class="grid gap-4 sm:grid-cols-2">
         <UFormField :label="t('compare.before')">
-          <USelectMenu v-model="before" multiple value-key="value" :items="items(after)" :placeholder="t('compare.pick')" class="w-full" data-testid="compare-before" />
+          <USelectMenu v-model="before" multiple value-key="value" :items="items(after)" :search-input="recordings.length > 8" :placeholder="t('compare.pick')" class="w-full" data-testid="compare-before" />
         </UFormField>
         <UFormField :label="t('compare.after')">
-          <USelectMenu v-model="after" multiple value-key="value" :items="items(before)" :placeholder="t('compare.pick')" class="w-full" data-testid="compare-after" />
+          <USelectMenu v-model="after" multiple value-key="value" :items="items(before)" :search-input="recordings.length > 8" :placeholder="t('compare.pick')" class="w-full" data-testid="compare-after" />
         </UFormField>
       </div>
       <template v-if="verdict">

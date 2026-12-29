@@ -99,11 +99,18 @@
     "windows": "Windows"
   },
   "home": {
-    "autopilot": "Optimizations",
-    "autopilotOff": "Say what matters to you. FrameHunter suggests what fits your PC.",
-    "autopilotOn": "One optimization is on. Your goal: {goal}. | {n} optimizations are on. Your goal: {goal}.",
-    "autopilotStart": "See suggestions",
-    "autopilotLook": "Take a look"
+    "optimizations": "Optimizations",
+    "optimizationsText": "Say what matters to you. FrameHunter suggests what fits your PC.",
+    "suggestions": "See suggestions",
+    "on": "{n} on",
+    "goal": "Your goal: {goal}",
+    "look": "Take a look",
+    "stutters": "Stutters",
+    "stuttersText": "Record a session. FrameHunter shows you where it got stuck, and why.",
+    "record": "To the recording",
+    "hitches": "{n} per minute",
+    "fps": "{n} fps",
+    "evaluate": "Evaluate"
   },
   "play": {
     "title": "Borderlands 4",
@@ -140,7 +147,7 @@
     }
   },
   "notices": {
-    "title": "What is up",
+    "title": "Worth a look",
     "none": "Nothing to do. Everything looks good.",
     "crash": "The game has crashed",
     "crashAction": "See help",
@@ -253,6 +260,7 @@
     "text": "Your optimizations as one line of text. Settings outside the game are never part of it.",
     "mine": "My setup",
     "mineHelp": "Friends paste the line into their FrameHunter.",
+    "nothing": "No optimization is on yet that you could share.",
     "theirs": "Somebody else's setup",
     "placeholder": "Paste here",
     "broken": "The line is not complete. Copy all of it once more.",

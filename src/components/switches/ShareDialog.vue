@@ -55,7 +55,8 @@ async function apply() {
   <UModal :title="t('share.title')" :description="t('share.text')" @update:open="emit('close')">
     <template #body>
       <div class="space-y-6">
-        <UFormField :label="t('share.mine')" :help="t('share.mineHelp')">
+        <p v-if="!store.onCount" class="text-sm text-toned">{{ t('share.nothing') }}</p>
+        <UFormField v-else :label="t('share.mine')" :help="t('share.mineHelp')">
           <div class="flex items-start gap-2">
             <UTextarea :model-value="mine" readonly autoresize :rows="2" class="flex-1 font-mono" :ui="{ base: 'text-xs' }" />
             <UButton color="neutral" variant="outline" :icon="copied ? 'nucleo:clipboard-check' : 'nucleo:copy'" :disabled="!mine" @click="copy(mine)">
