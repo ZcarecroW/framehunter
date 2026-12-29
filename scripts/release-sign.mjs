@@ -14,10 +14,14 @@ const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'))
 const tag = process.argv[2] ?? `v${read('package.json').version}`
 const version = tag.replace(/^v/, '')
 const key = process.env.FRAMEHUNTER_KEY ?? join(homedir(), '.tauri', 'framehunter.key')
+// Thrown, so that the temporary folder goes away in any case
 const fail = (message) => {
-  console.error(`release: ${message}`)
-  process.exit(1)
+  throw new Error(message)
 }
+process.on('uncaughtException', (error) => {
+  console.error(`release: ${error.message}`)
+  process.exitCode = 1
+})
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' })
 
 /**
