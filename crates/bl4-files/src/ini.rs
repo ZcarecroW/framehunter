@@ -124,7 +124,9 @@ impl Ini {
 
     fn item_position(&self, section: &str, key: &str, item: &str) -> Option<usize> {
         self.lines_of(section)
-            .filter(|i| list_item(&self.lines[*i], key).is_some_and(|(name, _)| name.eq_ignore_ascii_case(item)))
+            .filter(|i| {
+                list_item(&self.lines[*i], key).is_some_and(|(name, _)| name.eq_ignore_ascii_case(item))
+            })
             .last()
     }
 

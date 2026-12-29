@@ -18,6 +18,8 @@ pub enum Error {
     Io { path: PathBuf, source: std::io::Error },
     #[error("{path} is damaged: {reason}")]
     Damaged { path: PathBuf, reason: String },
+    #[error("Borderlands 4 did not start")]
+    DidNotStart,
     /// The user said no when Windows asked for administrator rights.
     #[error("administrator rights were declined")]
     Declined,

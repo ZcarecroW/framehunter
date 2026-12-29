@@ -3,6 +3,8 @@
 //! PresentMon writes down every picture, a sampler looks at the PC once per second, and - with the right to do so - the
 //! shader watch notes every shader the driver builds. Afterwards the three are laid on top of each other.
 
+#[cfg(windows)]
+pub mod access;
 pub mod analysis;
 #[cfg(windows)]
 mod clock;
@@ -98,7 +100,7 @@ impl Recorder {
         // A recording that still ends in the background keeps its file open: take another name
         let table = folder.join(format!("{}-{TABLE}", crate::changes::now()));
         let presentmon = presentmon::PresentMon::start(presentmon, game, &table, longest)?;
-        let shaders = if presentmon::may_record() {
+        let shaders = if presentmon.is_ours() {
             shaders::ShaderWatch::start().inspect_err(|e| log::warn!("{e}")).ok()
         } else {
             None

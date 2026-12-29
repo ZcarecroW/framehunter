@@ -4,9 +4,9 @@
   "version": "../package.json",
   "identifier": "vision.fabula.framehunter",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "pnpm tools && pnpm dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
+    "beforeBuildCommand": "pnpm tools && pnpm build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -53,6 +53,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "resources": {
+      "tools/PresentMon.exe": "PresentMon.exe",
+      "../THIRD-PARTY.md": "THIRD-PARTY.md"
+    },
     "category": "Utility",
     "shortDescription": "Optimize and mod Borderlands 4",
     "copyright": "MIT licence. Unofficial fan project, not affiliated with Gearbox or 2K.",

@@ -23,6 +23,8 @@ pub struct Install {
     pub build: Option<String>,
     /// The store is still downloading or checking files.
     pub busy: bool,
+    /// Address that makes Epic's launcher start the game.
+    pub launch: Option<String>,
 }
 
 impl Install {
@@ -38,7 +40,13 @@ impl Install {
     pub fn from_folder(picked: &Path) -> Option<Self> {
         let folder = picked.ancestors().find(|dir| dir.join(EXE).is_file())?;
         let known = find_all().into_iter().find(|i| same_folder(&i.folder, folder));
-        Some(known.unwrap_or(Self { folder: folder.into(), store: Store::Other, build: None, busy: false }))
+        Some(known.unwrap_or(Self {
+            folder: folder.into(),
+            store: Store::Other,
+            build: None,
+            busy: false,
+            launch: None,
+        }))
     }
 }
 
@@ -95,6 +103,7 @@ fn steam_install(steam: &Path) -> Option<Install> {
             // 4 = completely installed and nothing to do
             busy: value("StateFlags").is_some_and(|flags| flags != "4"),
             folder,
+            launch: None,
         })
     })
 }
@@ -112,8 +121,17 @@ fn epic_install(manifests: &Path) -> Option<Install> {
             store: Store::Epic,
             build: json_text(&text, "AppVersionString"),
             busy: text.contains("\"bIsIncompleteInstall\": true"),
+            launch: epic_address(&text),
         })
     })
+}
+
+fn epic_address(manifest: &str) -> Option<String> {
+    let part = |key| {
+        json_text(manifest, key).filter(|t| !t.is_empty() && t.bytes().all(|b| b.is_ascii_alphanumeric()))
+    };
+    let (space, item, app) = (part("CatalogNamespace")?, part("CatalogItemId")?, part("AppName")?);
+    Some(format!("com.epicgames.launcher://apps/{space}%3A{item}%3A{app}?action=launch&silent=true"))
 }
 
 /// Values of `"key"  "value"` lines in Valve's text format, unescaped.
@@ -182,12 +200,16 @@ mod tests {
         game_at(game.path());
         let place = game.path().to_str().unwrap().replace('\\', "\\\\");
         let text = format!(
-            "{{\n\t\"bIsIncompleteInstall\": false,\n\t\"AppVersionString\": \"1.11\",\n\t\"InstallLocation\": \"{place}\"\n}}"
+            "{{\n\t\"bIsIncompleteInstall\": false,\n\t\"AppVersionString\": \"1.11\",\n\t\"CatalogNamespace\": \"ab1\",\n\
+             \t\"CatalogItemId\": \"cd2\",\n\t\"AppName\": \"Ef3\",\n\t\"InstallLocation\": \"{place}\"\n}}"
         );
         std::fs::write(manifests.path().join("a.item"), text).unwrap();
         std::fs::write(manifests.path().join("b.item"), "not json").unwrap();
         let found = epic_install(manifests.path()).unwrap();
         assert_eq!((found.store, found.build.as_deref(), found.busy), (Store::Epic, Some("1.11"), false));
+        let address = "com.epicgames.launcher://apps/ab1%3Acd2%3AEf3?action=launch&silent=true";
+        assert_eq!(found.launch.as_deref(), Some(address));
+        assert_eq!(epic_address("\"CatalogNamespace\": \"a b\""), None);
     }
 
     #[test]
