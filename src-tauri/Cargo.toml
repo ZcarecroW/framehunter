@@ -1,6 +1,6 @@
 [package]
 name = "framehunter"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 description = "Optimize and mod Borderlands 4"
 authors = ["fabula.vision"]
 edition = "2024"
