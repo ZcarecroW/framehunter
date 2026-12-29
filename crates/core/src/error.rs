@@ -18,6 +18,9 @@ pub enum Error {
     Io { path: PathBuf, source: std::io::Error },
     #[error("{path} is damaged: {reason}")]
     Damaged { path: PathBuf, reason: String },
+    /// The user said no when Windows asked for administrator rights.
+    #[error("administrator rights were declined")]
+    Declined,
     /// No connection, or it broke off.
     #[error("no connection: {0}")]
     Offline(String),

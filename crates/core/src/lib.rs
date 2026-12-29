@@ -7,6 +7,7 @@ pub mod error;
 pub mod facts;
 pub mod files;
 pub mod game;
+pub mod measure;
 pub mod net;
 pub mod outside;
 pub mod pc;
