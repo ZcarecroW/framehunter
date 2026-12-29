@@ -4,8 +4,8 @@
 <p align="center"><a href="README.md">English</a></p>
 
 > [!WARNING]
-> **Alpha.** FrameHunter ist neu und wurde noch nicht im laufenden Spiel getestet. Rechne mit Fehlern, und kopiere vor dem Ausprobieren deine
-> Spielstände (`Dokumente\My Games\Borderlands 4\Saved`).
+> **Noch gibt es nichts zum Herunterladen.** Die erste Alpha erscheint nach den Tests im laufenden Spiel. Baust du FrameHunter vorher selbst, rechne mit
+> Fehlern und kopiere zuerst deine Spielstände (`Dokumente\My Games\Borderlands 4\Saved`).
 
 ## Was es kann
 

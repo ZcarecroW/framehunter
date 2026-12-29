@@ -4,8 +4,8 @@
 <p align="center"><a href="README.de.md">Deutsch</a></p>
 
 > [!WARNING]
-> **Alpha.** FrameHunter is new and has not been tested in the running game yet. Expect mistakes, and make a copy of your saves
-> (`Documents\My Games\Borderlands 4\Saved`) before you try it.
+> **There is no download yet.** The first alpha comes out after the tests in the running game. If you build FrameHunter yourself before that, expect mistakes,
+> and make a copy of your saves (`Documents\My Games\Borderlands 4\Saved`) first.
 
 ## What it does
 

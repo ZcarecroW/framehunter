@@ -102,8 +102,8 @@ record without asking (membership in "Performance Log Users"). FrameHunter itsel
 ## Releases
 
 1. `pnpm release` measures the performance budget, raises the version, tags and pushes.
-2. GitHub builds the installer in a job that may not write anything; a second job, which runs none of the packages' code, attaches GitHub's proof of origin
-   and makes a draft (`.github/workflows/release.yml`).
+2. GitHub builds the installer in a job that may not write anything; a second job, which runs none of the packages' code, attaches GitHub's proof of origin,
+   makes a draft, and deletes the copy in the run, which everybody with a GitHub account could load (`.github/workflows/release.yml`).
 3. `pnpm release:sign` on the owner's PC checks that proof, signs the installer with the updater key and adds `latest.json`. The key is never on GitHub: whoever
    takes over the repository still cannot send an update to installed apps.
 4. Test the installer, publish the draft. Only published releases reach installed apps; pre-releases reach only people who run one.

@@ -4,11 +4,11 @@ name: Release
 #
 # Three steps, so that nothing here can publish a bad update:
 # 1. `build` makes the installer. It runs code of hundreds of packages, so it gets no right to write anything.
-# 2. `draft` runs none of that code: it proves where the installer comes from and puts it into a draft.
+# 2. `draft` runs none of that code: it proves where the installer comes from, puts it into a draft and deletes the copy in this run.
 # 3. The owner runs `pnpm release:sign` on their own PC: checks that proof, signs, adds latest.json. The private key is never on GitHub.
 # Then test the installer and publish the draft: installed apps only see published releases.
 #
-# A version with a suffix (0.1.0-alpha.1) becomes a pre-release; an alpha opens with the note that nothing is tested yet.
+# A version with a suffix (0.1.0-alpha.1) becomes a pre-release; an alpha opens with .github/alpha-note.md.
 on:
   push:
     tags: ['v*.*.*']
@@ -58,6 +58,7 @@ jobs:
           name: release
           path: release
           if-no-files-found: error
+          retention-days: 1 # in case `draft` does not get to delete it
 
   draft:
     needs: build
@@ -66,6 +67,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+      actions: write # to delete the copy
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -81,3 +83,12 @@ jobs:
         run: |
           case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind= ;; esac
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft $kind --title "FrameHunter ${GITHUB_REF_NAME#v}" --notes-file release/notes.md release/*-setup.exe
+      # In a public repository everybody with a GitHub account can load the files of a run. Without this step the draft
+      # would not be the only place where an unreleased installer lies.
+      - name: Delete the installer from this run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' | xargs -I{} gh api -X DELETE "repos/$GH_REPO/actions/artifacts/{}"

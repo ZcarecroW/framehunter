@@ -1,7 +1,7 @@
 # Live tests
 
 What only the running game can prove. **Nothing on this page has been done yet.** Until a line has a result, the app shows the matching optimization with
-its weaker mark and the README says "alpha".
+its weaker mark. The first release waits for this page (decided 2026-12-29).
 
 Rules: only after the owner's go, with a copy of `Saved` made first, build number noted, one change at a time. A result goes here, into the matching skill,
 and into the catalogue (`evidence: live`, serial up, `pnpm catalogue:sign`).
@@ -26,3 +26,9 @@ and into the catalogue (`evidence: live`, serial up, `pnpm catalogue:sign`).
 | 16 | Restore saves, also with Steam Cloud | test character, restore an older copy | hint about the conflict window | |
 | 17 | What does a crash leave behind? | wait for one, or `-ExecCmds` if the game allows it | crash help | |
 | 18 | What do the four goals bring on this PC? | same spot, three minutes, three runs each | numbers in the catalogue | |
+
+## Then, before the release
+
+- `.github/alpha-note.md`: "none of it has been tested yet" is no longer true. Say what was tested and what was not.
+- The warning at the top of both READMEs: there is a download now, and it is an alpha.
+- Release notes and a new version: the draft `0.1.0-alpha.1` holds the state from before the tests.
