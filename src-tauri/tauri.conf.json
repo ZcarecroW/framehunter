@@ -55,7 +55,9 @@
     ],
     "resources": {
       "tools/PresentMon.exe": "PresentMon.exe",
-      "../THIRD-PARTY.md": "THIRD-PARTY.md"
+      "tools/LICENCES.txt": "LICENCES.txt",
+      "../THIRD-PARTY.md": "THIRD-PARTY.md",
+      "../LICENSE": "LICENSE.txt"
     },
     "category": "Utility",
     "shortDescription": "Optimize and mod Borderlands 4",

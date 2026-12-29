@@ -1,0 +1,17 @@
+name: Knowledge about the game
+description: A measurement, a correction, a setting that works (or does not)
+labels: [knowledge]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you find out?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How did you check it?
+      description: Game build, PC, spot in the game, number of runs, or the file it stands in. "I read it somewhere" helps too, with a link.
+    validations:
+      required: true

@@ -1,0 +1,40 @@
+name: Something does not work
+description: A wrong value, a crash, a text that makes no sense, a mod that is not recognised
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it, too?
+      placeholder: |
+        1. Optimizations, goal "Smooth", "Review and switch on"
+        2. Started the game through Steam
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version of FrameHunter
+      description: Settings, at the bottom
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Borderlands 4 from
+      options: [Steam, Epic Games, Something else]
+  - type: input
+    id: pc
+    attributes:
+      label: Your PC
+      placeholder: Windows 11, Ryzen 7 7800X3D, RTX 4070, 32 GB
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Your setup as one line ("Optimizations", "Share setup"), mods, pictures. Please look through log files before you post them, paths can contain your name.

@@ -17,6 +17,10 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTH
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
+# Libraries inside of the program
+
+Their licences are installed with FrameHunter (`LICENCES.txt`, made by `scripts/licences.mjs`). None of them is under the GPL.
+
 # Where knowledge comes from
 
 Measurements and documentation of others are named as sources inside the app, next to each optimization. No code was taken from projects under the GPL.
