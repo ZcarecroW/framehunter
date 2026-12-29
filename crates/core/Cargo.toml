@@ -11,6 +11,9 @@ publish = false
 [dependencies]
 bl4-files = { path = "../bl4-files", version = "0.1.0" }
 log = "0.4"
+minisign-verify = "0.3"
+# Windows' own TLS: Windows Update keeps it current
+reqwest = { version = "0.13", default-features = false, features = ["native-tls-no-alpn", "system-proxy"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
@@ -18,6 +21,9 @@ sysinfo = { version = "0.40", default-features = false, features = ["disk", "sys
 tempfile = "3"
 thiserror = "2"
 ts-rs = { version = "12", features = ["serde-compat"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["net", "rt", "time"] }
 
 [target.'cfg(windows)'.dependencies]
 # The version Tauri 2.13 uses, so that the app contains it once.
@@ -30,6 +36,7 @@ windows = { version = "0.62", features = [
   "Win32_Storage_FileSystem",
   "Win32_System_Com",
   "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_LibraryLoader",
   "Win32_System_Power",
   "Win32_System_SystemInformation",
   "Win32_System_Threading",

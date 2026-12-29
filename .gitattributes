@@ -3,3 +3,5 @@
 *.ico binary
 *.icns binary
 *.woff2 binary
+# Signed byte for byte
+catalogue/* -text

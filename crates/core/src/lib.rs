@@ -7,6 +7,9 @@ pub mod error;
 pub mod facts;
 pub mod files;
 pub mod game;
+pub mod net;
+pub mod outside;
 pub mod pc;
+pub mod updates;
 
 pub use error::{Error, Result};

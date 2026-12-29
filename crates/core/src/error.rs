@@ -18,6 +18,11 @@ pub enum Error {
     Io { path: PathBuf, source: std::io::Error },
     #[error("{path} is damaged: {reason}")]
     Damaged { path: PathBuf, reason: String },
+    /// No connection, or it broke off.
+    #[error("no connection: {0}")]
+    Offline(String),
+    #[error("{url} answers with {status}")]
+    Server { status: u16, url: String },
     #[error("not allowed: {0}")]
     NotAllowed(String),
     #[error("{0}")]

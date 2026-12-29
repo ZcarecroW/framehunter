@@ -2,7 +2,8 @@
 
 ```
 crates/bl4-files      no UI, no Tauri: paks, IoStore index, Unreal ini files, names in the exe + command line tool `bl4-inspect`
-src-tauri             the app: game + PC detection, change engine, catalogue, mods, measuring, care tools
+crates/core           no Tauri: change engine, catalogue, game and PC facts, autopilot, mods, measuring, care tools
+src-tauri             the app: windows, tray, commands that call `crates/core`
 src                   Vue interface, calls Rust only through src/lib/ipc.ts
 catalogue             the signed list of optimizations and myths (data only)
 .claude/skills        everything we know about modding this game, for people and for coding agents
@@ -34,7 +35,8 @@ NVIDIA setting, Windows setting, game file action.
 
 ## Catalogue
 
-`catalogue/catalogue.json` is built into the app and can be replaced by a newer, signed copy from this repository (minisign, own key, rising serial number).
+`catalogue/catalogue.json` is built into the app and can be replaced by a newer, signed copy from this repository (minisign, the key of the app updates,
+rising serial number; the signed comment has to name this file). After every change: raise `serial`, `pnpm catalogue:sign`, commit both files.
 Texts, conditions and evidence live there, too. Unknown target types or values outside the allow list make an entry invalid, not the app.
 
 After a game update the app reads the new game files itself: does each variable still exist, who sets it, what is the default now? An entry that no longer fits
@@ -44,6 +46,11 @@ is paused and explained.
 
 `live` proven in the running game - `measured` published measurement - `official` - `file` read from the game's files - `community` - `theory`.
 `live` is only set together with the build number and the method (`docs/live-tests.md`).
+
+## Internet
+
+`crates/core/src/net.rs` is the only door: five GitHub hosts, HTTPS through Windows' own TLS, a size limit for every answer, no redirects elsewhere,
+nothing about the user in a request.
 
 ## Mods
 

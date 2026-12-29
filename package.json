@@ -17,6 +17,7 @@
     "test:core": "cd crates/core && cargo test",
     "inspect": "cargo run --release --quiet --manifest-path crates/bl4-files/Cargo.toml --bin bl4-inspect --",
     "icons": "node scripts/build-icons.mjs",
+    "catalogue:sign": "node scripts/sign-catalogue.mjs",
     "check": "run-s lint build test test:files test:core test:rust",
     "tauri": "tauri",
     "build:e2e": "tauri build --debug --no-bundle --config e2e/tauri.e2e.conf.json",
