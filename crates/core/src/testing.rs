@@ -7,7 +7,7 @@ use std::path::Path;
 use bl4_files::locate::{EXE, PAKS};
 
 use crate::catalogue::Catalogue;
-use crate::changes::{Target, now};
+use crate::changes::{IniFile, Target, now};
 use crate::measure::analysis::{Compile, Sample, analyse};
 use crate::measure::frames::Frame;
 use crate::measure::{Recording, Recordings};
@@ -21,12 +21,6 @@ const LEVELS: [&str; 5] = ["low", "medium", "high", "veryhigh", "badass"];
 pub fn fake_game(root: &Path) -> Result<()> {
     let list = Catalogue::built_in()?;
     let game = root.join("Game");
-    let mut constants = Vec::new();
-    let missing: Vec<&String> = list.myths.iter().flat_map(|m| &m.missing).collect();
-    for name in facts::names(&list).iter().filter(|n| !missing.contains(n)) {
-        constants.extend(name.encode_utf16().chain([0]).flat_map(u16::to_le_bytes));
-    }
-    files::write(&game.join(EXE), &bl4_files::exe::build(&constants))?;
 
     // Every option of the menu with every level the catalogue uses
     let mut options: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -53,15 +47,25 @@ pub fn fake_game(root: &Path) -> Result<()> {
             profiles.push_str(&format!("+FragmentIncludes={option}.VeryHigh\n"));
         }
     }
-    let pak = bl4_files::pak::build(
-        "../../../",
-        &[
-            ("OakGame/Config/DefaultEngine.ini", b"[SystemSettings]\nr.Fake=1\n"),
-            ("OakGame/Config/DefaultDeviceProfiles.ini", profiles.as_bytes()),
-        ],
-    );
-    for (ext, data) in [("pak", pak.as_slice()), ("utoc", b"toc"), ("ucas", b"cas")] {
-        files::write(&game.join(PAKS).join(format!("pakchunk0-Windows_23_P.{ext}")), data)?;
+    // The program knows every name of the catalogue, but not those of the myths
+    let missing: Vec<&String> = list.myths.iter().flat_map(|m| &m.missing).collect();
+    let mut names: Vec<String> = facts::names(&list).into_iter().filter(|n| !missing.contains(&n)).collect();
+    names.push("r.Fake".into());
+    names.extend(options.keys().map(|option| format!("r.Fake.{option}")));
+    let constants = names.iter().flat_map(|n| n.encode_utf16().chain([0]).flat_map(u16::to_le_bytes));
+    files::write(&game.join(EXE), &bl4_files::exe::build(&constants.collect::<Vec<u8>>()))?;
+
+    let config: [(&str, &[u8]); 2] = [
+        ("OakGame/Config/DefaultEngine.ini", b"[SystemSettings]\nr.Fake=1\n"),
+        ("OakGame/Config/DefaultDeviceProfiles.ini", profiles.as_bytes()),
+    ];
+    let (old, new) = (vec![3; 5 << 20], vec![4; 2 << 20]);
+    let voice = vec![5; 3 << 20];
+    game_pak(&game, "pakchunk0-Windows_0_P", &config, &[([1; 12], &old), ([2; 12], &new)])?;
+    game_pak(&game, "pakchunk0-Windows_23_P", &config, &[([1; 12], &new)])?;
+    for (chunk, language) in [(3, "English(US)"), (11, "French(France)"), (12, "German"), (13, "Italian")] {
+        let path = format!("OakGame/Content/WwiseAudio/Media/{language}/1000023045.wem");
+        game_pak(&game, &format!("pakchunk{chunk}-Windows_0_P"), &[(&path, &voice)], &[])?;
     }
 
     let saved = root.join("Saved");
@@ -75,9 +79,22 @@ pub fn fake_game(root: &Path) -> Result<()> {
     Ok(())
 }
 
+fn game_pak(game: &Path, name: &str, files: &[(&str, &[u8])], chunks: &[([u8; 12], &[u8])]) -> Result<()> {
+    let (utoc, ucas) = bl4_files::toc::build(chunks);
+    let pak = bl4_files::pak::build("../../../", files);
+    for (ext, data) in [("pak", pak), ("utoc", utoc), ("ucas", ucas)] {
+        files::write(&game.join(PAKS).join(format!("{name}.{ext}")), &data)?;
+    }
+    Ok(())
+}
+
 /// What a user has after some days, next to the fake game: two recordings, a loaded mod database, a downloaded mod in
-/// `<root>/Downloads`. `data`: the app's own folder.
+/// `<root>/Downloads`, the lines of a tweak package. `data`: the app's own folder.
 pub fn fake_days(root: &Path, data: &Path) -> Result<()> {
+    let package = "; Ultimate Engine.ini\r\n[SystemSettings]\r\nr.UseAsyncShaderPrecompilation=1\r\n\
+        r.ParallelShaderCompile=1\r\nr.Fake=1\r\nr.Fake.Fog=0\r\ngbx.Wind.Active=1\r\n";
+    let config = root.join("Saved/Config/Windows");
+    files::write(&config.join(IniFile::Engine.file_name()), package.as_bytes())?;
     let recordings = Recordings::new(data);
     let start = now() - 86_400;
     for (id, note, frame, hitch_every) in

@@ -288,6 +288,7 @@ mod tests {
             build: None,
             busy: false,
             launch: launch.map(str::to_owned),
+            language: None,
         };
         Game { install, saved: "C:/none".into() }
     }

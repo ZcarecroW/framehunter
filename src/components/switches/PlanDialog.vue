@@ -26,7 +26,7 @@ const rows = computed(() =>
       step,
       title: tweak ? say(tweak.name) : step.switch,
       now: preset ? t('plan.preset', { level: level(preset) }) : (text(step.now) ?? t('plan.nothing')),
-      then: text(step.then) ?? t(preset === null && isMenu ? 'plan.asPreset' : 'plan.removed'),
+      after: text(step.then) ?? t(preset === null && isMenu ? 'plan.asPreset' : 'plan.removed'),
     }
   }),
 )
@@ -58,7 +58,7 @@ const changes = computed(() => rows.value.filter((row) => row.step.kind === 'cha
               <td class="py-2 pl-4 text-highlighted">
                 <template v-if="row.step.kind === 'already'">{{ t('plan.already') }}</template>
                 <template v-else-if="row.step.kind === 'foreign'">{{ t('plan.foreign') }}</template>
-                <template v-else>{{ row.then }}</template>
+                <template v-else>{{ row.after }}</template>
               </td>
             </tr>
           </tbody>

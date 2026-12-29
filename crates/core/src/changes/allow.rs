@@ -83,7 +83,7 @@ pub fn check(target: &Target, value: &str) -> Result<()> {
         Target::Ini { file: IniFile::GameUserSettings, section, key } => {
             section.eq_ignore_ascii_case(MENU_SETTINGS) && in_list(&MENU, key)
         }
-        Target::Ini { file: IniFile::DeviceProfiles, .. } => false,
+        Target::Ini { file: IniFile::DeviceProfiles | IniFile::Scalability, .. } => false,
         Target::Profile { variable: name } => variable(name),
         Target::Graphics { option } => in_list(&OPTIONS, option),
         Target::System { setting } => setting.accepts(value),

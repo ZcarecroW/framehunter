@@ -14,6 +14,8 @@ const store = useHunterStore()
 /** Names that do exist in the user's game after all; `null` = could not be looked up. */
 const known = shallowRef<string[] | null>(null)
 const looked = ref(false)
+/** Lines in the user's own files that do nothing. */
+const dead = ref(0)
 
 const verdicts: Record<Verdict, { icon: string; color: 'neutral' | 'warning' | 'error' }> = {
   nothing: { icon: 'nucleo:ghost', color: 'neutral' },
@@ -26,6 +28,9 @@ onMounted(async () => {
   // Without the game the page still says everything, only the look into the user's own files is left out
   known.value = store.missing ? null : await api.knownNames().catch(() => null)
   looked.value = true
+  if (store.missing) return
+  const found = await api.leftovers().catch(() => null)
+  dead.value = found?.lines.filter((line) => ['unknown', 'overruled', 'sameAsGame'].includes(line.verdict)).length ?? 0
 })
 </script>
 
@@ -35,6 +40,15 @@ onMounted(async () => {
     <template #body>
       <div class="mx-auto w-full max-w-3xl space-y-6" data-testid="myths-page">
         <p class="max-w-prose text-muted">{{ t('myths.intro') }}</p>
+        <UAlert
+          v-if="dead"
+          color="info"
+          variant="subtle"
+          icon="nucleo:magnifier"
+          :title="t('myths.dead', { n: dead }, dead)"
+          :actions="[{ label: t('myths.deadShow'), color: 'neutral', variant: 'outline', to: '/care?view=clean' }]"
+          data-testid="myths-dead"
+        />
         <article v-for="myth in store.catalogue?.myths" :key="myth.id" class="surface space-y-3 p-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <h2 class="heading min-w-0 flex-1">{{ t('myths.quote', { tip: say(myth.tip) }) }}</h2>

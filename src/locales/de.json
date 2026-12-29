@@ -470,7 +470,8 @@
     "hertz": "{n} Hz",
     "board": "Mainboard",
     "bios": "BIOS vom {date}",
-    "private": "Diese Angaben bleiben auf deinem PC."
+    "private": "Diese Angaben bleiben auf deinem PC.",
+    "viewClean": "Aufräumen"
   },
   "check": {
     "gb": "{n} GB",
@@ -584,12 +585,65 @@
     "emptyText": "Vor jedem Spielen über FrameHunter entsteht eine von selbst.",
     "keep": "Automatische Sicherungen räumt FrameHunter auf: Die letzten 20 bleiben und für 30 Tage je eine pro Tag. Deine eigenen bleiben, bis du sie löschst."
   },
+  "leftovers": {
+    "title": "Einträge anderer Werkzeuge",
+    "intro": "Fertige Engine.ini-Pakete schreiben oft Hunderte Zeilen in die Konfiguration. FrameHunter hat jede davon in deinem Spiel nachgeschlagen.",
+    "loading": "Schlägt die Einträge im Spiel nach",
+    "none": "In deinen Konfigurationsdateien steht nichts Fremdes.",
+    "verdict": {
+      "unknown": { "title": "Dem Spiel unbekannt", "text": "Diese Namen gibt es im Programm nicht. Die Zeilen bewirken nichts." },
+      "overruled": { "title": "Vom Spiel überstimmt", "text": "Das Grafikmenü setzt diese Werte selbst und hat Vorrang. Die Zeilen bewirken nichts." },
+      "sameAsGame": { "title": "Steht ohnehin so im Spiel", "text": "Das Spiel benutzt diese Werte schon von sich aus." },
+      "works": { "title": "Kann etwas bewirken", "text": "Behalte diese Zeilen, wenn du sie bewusst gesetzt hast." },
+      "cannotTell": { "title": "Nicht zu beurteilen", "text": "Hier kann FrameHunter nicht nachsehen, was das Spiel daraus macht." }
+    },
+    "count": "{n} Eintrag | {n} Einträge",
+    "showOf": "{n} Eintrag ansehen: {name} | {n} Einträge ansehen: {name}",
+    "remove": "Nichts ausgewählt | {n} Eintrag entfernen | {n} Einträge entfernen",
+    "removed": "{n} fremder Eintrag entfernt | {n} fremde Einträge entfernt",
+    "back": "{n} fremder Eintrag ist wieder da | {n} fremde Einträge sind wieder da",
+    "cleaned": "{n} Eintrag entfernt, {date} | {n} Einträge entfernt, {date}",
+    "putBack": "Zurückbringen"
+  },
+  "space": {
+    "title": "Speicherplatz",
+    "loading": "Misst die Dateien des Spiels",
+    "used": "Borderlands 4 belegt {size}",
+    "spare": "Bis zu {size} davon braucht es auf deinem PC nicht.",
+    "nothingSpare": "Davon ist nichts überflüssig.",
+    "free": "Auf dem Laufwerk sind noch {size} frei.",
+    "part": { "needed": "Braucht das Spiel", "voices": "Andere Sprachen", "old": "Alte Kopien" },
+    "oldTitle": "Alte Kopien aus Updates",
+    "oldText": "Jedes Update bringt neue Fassungen mit und lässt die alten liegen. Das Spiel liest nur die neuesten.",
+    "voicesTitle": "Stimmen",
+    "voicesText": "Behalte jede Sprache, die du im Spiel als „Audio-Sprache“ einstellst. Die anderen bleiben danach stumm.",
+    "keep": { "always": "Braucht das Spiel immer", "store": "In Steam eingestellt", "windows": "Sprache deines PCs" },
+    "gone": "Schon frei",
+    "chooseOthers": "Alle anderen auswählen",
+    "chosen": "{size} ausgewählt",
+    "nothingChosen": "Nichts ausgewählt",
+    "empty": "Freigeben",
+    "confirmTitle": "{size} freigeben?",
+    "confirmText": "FrameHunter löscht diese Daten aus den Dateien des Spiels. Zurückholen kann sie nur der Shop: Er lädt sie dann neu herunter.",
+    "confirmVoices": "Stumm bleiben danach: {names}.",
+    "doneTitle": "{size} sind frei",
+    "doneText": "Das nächste Update des Spiels bringt wieder alte Kopien mit. Schau danach noch einmal hier vorbei.",
+    "backTitle": "Alles zurückholen",
+    "backSteam": "Steam prüft alle Dateien des Spiels und lädt {size} neu herunter.",
+    "backEpic": "Öffne im Epic Games Launcher die Bibliothek, klick bei Borderlands 4 auf die drei Punkte, dann auf „Verwalten“ und „Überprüfen“. Epic lädt {size} neu herunter.",
+    "backOther": "Lass den Shop, aus dem dein Spiel stammt, die Dateien prüfen. Er lädt {size} neu herunter.",
+    "backButton": "Steam prüfen lassen",
+    "notPossible": "Auf diesem Laufwerk geht das nicht. Es braucht das Dateisystem NTFS.",
+    "proof": "Den Weg hat ein anderes Programm vorgemacht. Im laufenden Spiel haben wir ihn noch nicht selbst geprüft."
+  },
   "myths": {
     "intro": "Beliebte Tipps, die in Borderlands 4 nichts bringen oder schaden. Einschalten kann man sie hier nicht, nachlesen warum schon.",
     "quote": "„{tip}“",
     "verdict": { "nothing": "Bringt nichts", "partly": "Nur manchmal", "harmful": "Schadet" },
     "looked": "In deinem Spiel nachgesehen, kommt nicht vor:",
-    "nowThere": "Einen Teil davon gibt es in deiner Version inzwischen. Wir sehen uns das an."
+    "nowThere": "Einen Teil davon gibt es in deiner Version inzwischen. Wir sehen uns das an.",
+    "dead": "In deinen Dateien steht {n} Eintrag, der nichts bewirkt | In deinen Dateien stehen {n} Einträge, die nichts bewirken",
+    "deadShow": "Ansehen"
   },
   "history": {
     "title": "Alle Änderungen",
@@ -606,7 +660,8 @@
     "allBack": "Alles ist wie vorher",
     "allBackText": "Jede Datei stimmt Zeichen für Zeichen mit dem Zustand vor der ersten Änderung überein.",
     "mostlyBack": "Alle Änderungen von FrameHunter sind zurückgenommen",
-    "mostlyBackText": "In diesen Dateien hat inzwischen auch das Spiel oder ein anderes Programm etwas geändert, das bleibt erhalten: {files}"
+    "mostlyBackText": "In diesen Dateien hat inzwischen auch das Spiel oder ein anderes Programm etwas geändert, das bleibt erhalten: {files}",
+    "resetLines": "{n} entfernter Eintrag kommt zurück. | {n} entfernte Einträge kommen zurück."
   },
   "updates": {
     "title": "Updates",

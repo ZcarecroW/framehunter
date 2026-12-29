@@ -7,12 +7,14 @@ use std::sync::Arc;
 
 use framehunter_core::advice::{Advice, Entry};
 use framehunter_core::catalogue::{Catalogue, Choice, Goal};
-use framehunter_core::changes::{HistoryEntry, Outcome};
+use framehunter_core::changes::{ForeignLine, HistoryEntry, Outcome};
 use framehunter_core::crashes::Crash;
+use framehunter_core::leftovers::Leftovers;
 use framehunter_core::measure::access::RecordAccess;
 use framehunter_core::measure::{Comparison, Recording};
 use framehunter_core::mods::database::{self, Database};
 use framehunter_core::mods::sdk::{self, SdkRelease};
+use framehunter_core::space::{Space, SpaceWish};
 use framehunter_core::{Error, Result};
 use serde::{Deserialize, Serialize};
 use tauri::ipc::Channel;
@@ -253,6 +255,45 @@ pub async fn restore_saves(hunter: Hunting<'_>, id: i64, only: Option<Vec<String
 #[tauri::command]
 pub async fn remove_backup(hunter: Hunting<'_>, id: i64) -> AppResult<()> {
     work(hunter, move |h| h.saves()?.remove(id)).await
+}
+
+/// Lines of other tools in the configuration files, and what each of them is worth.
+#[tauri::command]
+pub async fn leftovers(hunter: Hunting<'_>) -> AppResult<Leftovers> {
+    work(hunter, Hunter::leftovers).await
+}
+
+#[tauri::command]
+pub async fn clean_lines(hunter: Hunting<'_>, lines: Vec<ForeignLine>) -> AppResult<()> {
+    work(hunter, move |h| h.clean(&lines)).await
+}
+
+#[tauri::command]
+pub async fn undo_cleaning(hunter: Hunting<'_>, id: i64) -> AppResult<()> {
+    work(hunter, move |h| h.undo_cleaning(id)).await
+}
+
+/// Room that the game's folder takes, and what of it the game never reads.
+#[tauri::command]
+pub async fn space(hunter: Hunting<'_>) -> AppResult<Space> {
+    work(hunter, Hunter::space).await
+}
+
+/// Returns the bytes that are free now.
+#[tauri::command]
+pub async fn empty_space(hunter: Hunting<'_>, wish: SpaceWish) -> AppResult<u64> {
+    work(hunter, move |h| h.empty_space(&wish)).await
+}
+
+/// Lets Steam compare the files of the game and load what is missing.
+#[tauri::command]
+pub async fn check_game_files(app: AppHandle, hunter: Hunting<'_>) -> AppResult<()> {
+    let address = work(hunter, |h| {
+        let nobody = || Error::Invalid("only Steam can be asked to check its files".into());
+        h.find_game()?.install.check_address().ok_or_else(nobody)
+    })
+    .await?;
+    app.opener().open_url(address, None::<&str>).map_err(|e| AppError::InvalidInput(e.to_string()))
 }
 
 // ------------------------------------------------------------------------------------------------------------- mods

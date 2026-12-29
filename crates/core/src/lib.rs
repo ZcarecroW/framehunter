@@ -10,6 +10,7 @@ pub mod error;
 pub mod facts;
 pub mod files;
 pub mod game;
+pub mod leftovers;
 pub mod measure;
 pub mod mods;
 pub mod net;
@@ -18,6 +19,7 @@ pub mod pc;
 pub mod play;
 pub mod saves;
 pub mod share;
+pub mod space;
 #[cfg(feature = "testing")]
 pub mod testing;
 pub mod updates;

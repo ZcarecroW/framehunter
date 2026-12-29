@@ -9,6 +9,8 @@ import EvidenceMark from '@/components/EvidenceMark.vue'
 import GainMark from '@/components/GainMark.vue'
 import PlanDialog from '@/components/switches/PlanDialog.vue'
 import TweakDetails from '@/components/switches/TweakDetails.vue'
+import { useErrorToast } from '@/composables/useErrorToast'
+import { useLoad } from '@/composables/useLoad'
 import { useWords } from '@/composables/useWords'
 import { useWork } from '@/composables/useWork'
 import { api } from '@/lib/ipc'
@@ -18,6 +20,7 @@ const { t } = useI18n()
 const { say, choiceName, level } = useWords()
 const store = useHunterStore()
 const { busy, run } = useWork()
+const showError = useErrorToast()
 const plan = useOverlay().create(PlanDialog)
 
 const goals: { value: Goal; icon: string }[] = [
@@ -33,16 +36,17 @@ const opened = ref<string | null>(null)
 /** Number of changes that were just made. */
 const done = ref(0)
 
-async function load() {
-  const next = await run('load', () => api.advise(goal.value))
-  if (!next) return
-  advice.value = next
-  chosen.value = new Set(next.proposals.filter((one) => one.solid).map((one) => one.choice.tweak))
-}
-watch(goal, async (value) => {
+const { loading, load } = useLoad(
+  () => api.advise(goal.value),
+  (next) => {
+    advice.value = next
+    chosen.value = new Set(next.proposals.filter((one) => one.solid).map((one) => one.choice.tweak))
+  },
+)
+watch(goal, (value) => {
   done.value = 0
-  await store.saveSettings({ goal: value })
-  await load()
+  void load()
+  store.saveSettings({ goal: value }).catch(showError)
 })
 // A change on the other tab, or the game was closed
 watch(() => store.entries, load, { immediate: true })
@@ -118,7 +122,7 @@ async function apply() {
     />
     <UAlert v-if="needsStart" color="info" variant="subtle" icon="nucleo:circle-info" :description="t('autopilot.needsStart')" />
 
-    <div v-if="busy === 'load' && !advice" class="space-y-2" role="status" :aria-label="t('autopilot.loading')">
+    <div v-if="loading && !advice" class="space-y-2" role="status" :aria-label="t('autopilot.loading')">
       <USkeleton v-for="n in 5" :key="n" class="h-16 w-full" />
     </div>
 
@@ -184,7 +188,7 @@ async function apply() {
         <p class="min-w-0 flex-1 text-sm text-toned" aria-live="polite">{{ t('autopilot.chosen', { n: chosen.size }, chosen.size) }}</p>
         <UButton
           icon="nucleo:check"
-          :disabled="!chosen.size || store.locked"
+          :disabled="!chosen.size || store.locked || loading"
           :loading="busy === 'preview' || busy === 'apply'"
           data-testid="autopilot-apply"
           @click="apply"

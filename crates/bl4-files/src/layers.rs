@@ -86,6 +86,10 @@ impl GamePaks {
         Ok(Self { files })
     }
 
+    pub(crate) fn named(&self) -> &[(PakName, PathBuf)] {
+        &self.files
+    }
+
     pub fn files(&self) -> impl Iterator<Item = &Path> {
         self.files.iter().map(|(_, path)| path.as_path())
     }

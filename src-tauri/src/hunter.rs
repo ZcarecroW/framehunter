@@ -7,19 +7,21 @@ use std::time::{Duration, Instant};
 
 use framehunter_core::advice::{Advice, Entry, Situation};
 use framehunter_core::catalogue::{Catalogue, Choice, Goal};
-use framehunter_core::changes::{Engine, HistoryEntry, Outcome, Outside, SwitchState, SystemSetting};
+use framehunter_core::changes::{Engine, ForeignLine, HistoryEntry, Outcome, Outside, SwitchState};
 use framehunter_core::crashes::{self, Crash};
 use framehunter_core::facts::GameFacts;
 use framehunter_core::files::Kept;
 use framehunter_core::game::{self, Game};
+use framehunter_core::leftovers::{self, Leftovers};
 use framehunter_core::measure::access::{self, RecordAccess};
 use framehunter_core::measure::{self, Comparison, Recorder, Recording, Recordings};
 use framehunter_core::mods::{Conflict, Foreign, Mod, ModState, Mods, Package, Refused, sdk::SdkState};
 use framehunter_core::net::Net;
-use framehunter_core::outside::RealOutside;
+use framehunter_core::outside::{Nothing, RealOutside};
 use framehunter_core::pc::{self, Pc, check::Finding};
 use framehunter_core::play::PlayOptions;
 use framehunter_core::saves::{Backup, BackupReason, SaveFile, Saves};
+use framehunter_core::space::{self, Space, SpaceWish};
 use framehunter_core::{Error, Result, changes, mods, share, updates};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -438,6 +440,32 @@ impl Hunter {
         self.with_site(|site| Ok(site.engine.history().iter().rev().cloned().collect()))
     }
 
+    // --------------------------------------------------------------------------------------------------- cleaning up
+
+    pub fn leftovers(&self) -> Result<Leftovers> {
+        self.with_site(|site| leftovers::look(&site.engine, &site.game))
+    }
+
+    pub fn clean(&self, lines: &[ForeignLine]) -> Result<()> {
+        self.with_site(|site| site.engine.clean(lines, site.game.build(), || self.idle()))
+    }
+
+    pub fn undo_cleaning(&self, id: i64) -> Result<()> {
+        self.with_site(|site| site.engine.undo_cleaning(id, site.game.build(), || self.idle()))
+    }
+
+    pub fn space(&self) -> Result<Space> {
+        space::look(&self.find_game()?.install)
+    }
+
+    /// Returns the bytes that are free now.
+    pub fn empty_space(&self, wish: &SpaceWish) -> Result<u64> {
+        // Mods and switches wait meanwhile: nothing else may change the game's folder
+        self.with_site(|site| space::empty(&site.game.install, wish, || self.idle()))
+    }
+
+    // ------------------------------------------------------------------------------------------------------- sharing
+
     pub fn share_code(&self) -> Result<String> {
         let choices: Vec<Choice> = self.switches()?.into_iter().filter_map(|e| e.chosen).collect();
         Ok(share::write(&self.list(), &choices))
@@ -654,21 +682,10 @@ fn today() -> [u32; 3] {
     [time.wYear.into(), time.wMonth.into(), time.wDay.into()]
 }
 
-/// Stands in for Windows and the driver in tests.
-struct Nothing;
-
-impl Outside for Nothing {
-    fn read(&self, _: SystemSetting) -> Result<Option<String>> {
-        Ok(None)
-    }
-
-    fn write(&self, setting: SystemSetting, _: Option<&str>) -> Result<()> {
-        Err(Error::NotAllowed(format!("{setting:?} in a test")))
-    }
-}
-
 #[cfg(test)]
 mod tests {
+    use framehunter_core::advice::Hurdle;
+    use framehunter_core::leftovers::LineVerdict;
     use framehunter_core::testing::fake_game;
 
     use super::*;
@@ -722,6 +739,46 @@ mod tests {
         let on: Vec<String> =
             hunter.switches().unwrap().into_iter().filter(|e| e.state.is_some()).map(|e| e.tweak).collect();
         assert_eq!(on, ["no-outlines"]);
+    }
+
+    #[test]
+    fn gives_room_back_but_never_the_voices_the_game_needs() {
+        let World { hunter, _dir } = world();
+        let before = hunter.space().unwrap();
+        let names: Vec<&str> = before.voices.iter().map(|v| v.id.as_str()).collect();
+        assert_eq!(names, ["English(US)", "French(France)", "German", "Italian"]);
+        assert!(before.old_copies.there > 4 << 20 && before.old_copies.gone == 0);
+
+        let wish = |voices: &[&str]| SpaceWish {
+            old_copies: true,
+            voices: voices.iter().map(|v| (*v).to_owned()).collect(),
+        };
+        assert!(matches!(hunter.empty_space(&wish(&["English(US)"])), Err(Error::NotAllowed(_))));
+        let won = hunter.empty_space(&wish(&["Italian"])).unwrap();
+        let after = hunter.space().unwrap();
+        assert_eq!(after.used, before.used - won);
+        assert_eq!((after.old_copies.there, after.voices[3].room.there), (0, 0));
+        assert_eq!(after.voices[1], before.voices[1]);
+        // The app still sees the same game
+        assert!(hunter.switches().unwrap().iter().all(|e| !matches!(e.hurdle, Some(Hurdle::Paused(_)))));
+    }
+
+    #[test]
+    fn takes_lines_of_other_tools_out_and_back() {
+        let World { hunter, _dir } = world();
+        assert!(hunter.leftovers().unwrap().lines.is_empty());
+        let file = hunter.find_game().unwrap().config().join("Engine.ini");
+        std::fs::write(&file, "[SystemSettings]\nr.NoSuchThing=1\ngbx.Critters.Enabled=0\n").unwrap();
+        let found = hunter.leftovers().unwrap().lines;
+        let dead: Vec<ForeignLine> =
+            found.iter().filter(|l| l.verdict == LineVerdict::Unknown).map(|l| l.line.clone()).collect();
+        assert_eq!((found.len(), dead.len()), (2, 1));
+        hunter.clean(&dead).unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "[SystemSettings]\ngbx.Critters.Enabled=0\n");
+        assert_eq!(hunter.history().unwrap()[0].cleaned, 1);
+        let id = hunter.leftovers().unwrap().cleanings[0].id;
+        hunter.undo_cleaning(id).unwrap();
+        assert!(std::fs::read_to_string(&file).unwrap().contains("r.NoSuchThing=1"));
     }
 
     #[test]

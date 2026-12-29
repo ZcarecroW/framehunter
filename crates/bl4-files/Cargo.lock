@@ -73,6 +73,7 @@ version = "0.1.0"
 dependencies = [
  "memchr",
  "oozextract",
+ "similar",
  "tempfile",
  "thiserror",
  "winreg",
@@ -408,6 +409,12 @@ checksum = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"
 dependencies = [
  "lazy_static",
 ]
+
+[[package]]
+name = "similar"
+version = "3.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2bfe70f49889649adf3570fc2c89c7c8a858f05539d5b5befe3707c66483f24e"
 
 [[package]]
 name = "slab"

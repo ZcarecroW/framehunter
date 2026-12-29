@@ -11,9 +11,11 @@ import type { Crash } from '@/bindings/Crash'
 import type { Database } from '@/bindings/Database'
 import type { Entry } from '@/bindings/Entry'
 import type { FolderName } from '@/bindings/FolderName'
+import type { ForeignLine } from '@/bindings/ForeignLine'
 import type { GameInfo } from '@/bindings/GameInfo'
 import type { Goal } from '@/bindings/Goal'
 import type { HistoryEntry } from '@/bindings/HistoryEntry'
+import type { Leftovers } from '@/bindings/Leftovers'
 import type { ModsView } from '@/bindings/ModsView'
 import type { Outcome } from '@/bindings/Outcome'
 import type { PackageView } from '@/bindings/PackageView'
@@ -27,6 +29,8 @@ import type { SavesView } from '@/bindings/SavesView'
 import type { SdkRelease } from '@/bindings/SdkRelease'
 import type { Settings } from '@/bindings/Settings'
 import type { SharedSetup } from '@/bindings/SharedSetup'
+import type { Space } from '@/bindings/Space'
+import type { SpaceWish } from '@/bindings/SpaceWish'
 import type { SystemState } from '@/bindings/SystemState'
 import type { UpdateState } from '@/bindings/UpdateState'
 import type { WindowsPage } from '@/bindings/WindowsPage'
@@ -100,6 +104,14 @@ export const api = {
   backUpSaves: () => call<boolean>('back_up_saves'),
   restoreSaves: (id: number, only: string[] | null) => call<void>('restore_saves', { id, only }),
   removeBackup: (id: number) => call<void>('remove_backup', { id }),
+  leftovers: () => call<Leftovers>('leftovers'),
+  cleanLines: (lines: ForeignLine[]) => call<void>('clean_lines', { lines }),
+  undoCleaning: (id: number) => call<void>('undo_cleaning', { id }),
+  space: () => call<Space>('space'),
+  /** Returns the bytes that are free now. */
+  emptySpace: (wish: SpaceWish) => call<number>('empty_space', { wish }),
+  /** Lets Steam compare the files of the game and load what is missing. */
+  checkGameFiles: () => call<void>('check_game_files'),
 
   mods: () => call<ModsView>('mods'),
   openPackage: (paths: string[]) => call<PackageView>('open_package', { paths }),

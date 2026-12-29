@@ -16,9 +16,11 @@ async function confirm() {
 
 describe('FrameHunter', () => {
   let original: string | null
+  let originalEngine: string | null
   before(async () => {
     await passWelcome()
     original = menu()
+    originalEngine = engine()
   })
 
   it('shows the plan of the autopilot, writes it, and takes back everything byte for byte', async () => {
@@ -32,7 +34,7 @@ describe('FrameHunter', () => {
     await $('[data-testid="autopilot-apply"]').click()
     await $('[data-testid="plan"]').waitForDisplayed()
     expect(menu()).toBe(original)
-    expect(engine()).toBe(null)
+    expect(engine()).toBe(originalEngine)
     await $('[data-testid="plan-confirm"]').click()
     await $('[data-testid="autopilot-done"]').waitForDisplayed()
     expect(menu()).toContain('("Lumen", "Low")')
@@ -44,7 +46,7 @@ describe('FrameHunter', () => {
     await confirm()
     await $('[data-testid="reset-result"]').waitForDisplayed()
     expect(menu()).toBe(original)
-    expect(engine()).toBe(null)
+    expect(engine()).toBe(originalEngine)
   })
 
   it('switches a single optimization on and off', async () => {
@@ -57,7 +59,7 @@ describe('FrameHunter', () => {
     // The row did not open by that; its own button opens it
     expect(await $$('[data-testid="row-critters"][aria-expanded="true"]').length).toBe(0)
     await toggle.click()
-    await browser.waitUntil(async () => engine() === null)
+    await browser.waitUntil(async () => engine() === originalEngine)
   })
 
   it('takes a dropped mod over, puts it into the game and takes it out again', async () => {
@@ -73,6 +75,30 @@ describe('FrameHunter', () => {
     await browser.waitUntil(async () => (await toggle.getAttribute('aria-checked')) === 'true')
     await toggle.click()
     await browser.waitUntil(async () => file(...PAK) === null)
+  })
+
+  it('takes out dead lines of a tweak package and puts them back', async () => {
+    await go('/care?view=clean', 'leftovers-remove')
+    // Two unknown names, one line the menu overrules, one value the game has anyway
+    await expect($('[data-testid="leftovers-unknown"]')).toHaveText(expect.stringContaining('2'))
+    await $('[data-testid="leftovers-remove"]').click()
+    await browser.waitUntil(async () => !engine()?.includes('r.ParallelShaderCompile'))
+    expect(engine()).toBe('; Ultimate Engine.ini\r\n[SystemSettings]\r\ngbx.Wind.Active=1\r\n')
+    await $('[data-testid="leftovers-back"]').click()
+    await browser.waitUntil(async () => engine() === originalEngine)
+  })
+
+  it('frees the room of old copies and leaves the data that is still needed', async () => {
+    const container = ['Game', 'OakGame', 'Content', 'Paks', 'pakchunk0-Windows_0_P.ucas']
+    const before = file(...container)!
+    await go('/care?view=clean', 'space-old')
+    await $('[data-testid="space-empty"]').click()
+    await confirm()
+    await $('[data-testid="space-done"]').waitForDisplayed()
+    const after = file(...container)!
+    const megabyte = 1 << 20
+    expect([after.length, after.charCodeAt(megabyte)]).toEqual([before.length, 0])
+    expect(after.slice(5 * megabyte) === before.slice(5 * megabyte)).toBe(true)
   })
 
   it('backs up the saves', async () => {

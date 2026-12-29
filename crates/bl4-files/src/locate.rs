@@ -25,6 +25,8 @@ pub struct Install {
     pub busy: bool,
     /// Address that makes Epic's launcher start the game.
     pub launch: Option<String>,
+    /// The language chosen in Steam, in Steam's words: `german`, `koreana`.
+    pub language: Option<String>,
 }
 
 impl Install {
@@ -34,6 +36,11 @@ impl Install {
 
     pub fn paks(&self) -> PathBuf {
         self.folder.join(PAKS)
+    }
+
+    /// Address that makes Steam compare every file of the game and load what is missing.
+    pub fn check_address(&self) -> Option<String> {
+        (self.store == Store::Steam).then(|| format!("steam://validate/{STEAM_APP}"))
     }
 
     /// Accepts the game folder itself or any folder inside of it.
@@ -46,6 +53,7 @@ impl Install {
             build: None,
             busy: false,
             launch: None,
+            language: None,
         }))
     }
 }
@@ -104,6 +112,7 @@ fn steam_install(steam: &Path) -> Option<Install> {
             busy: value("StateFlags").is_some_and(|flags| flags != "4"),
             folder,
             launch: None,
+            language: value("language"),
         })
     })
 }
@@ -122,6 +131,7 @@ fn epic_install(manifests: &Path) -> Option<Install> {
             build: json_text(&text, "AppVersionString"),
             busy: text.contains("\"bIsIncompleteInstall\": true"),
             launch: epic_address(&text),
+            language: None,
         })
     })
 }
@@ -186,12 +196,13 @@ mod tests {
         game_at(&folder);
         std::fs::write(
             other.path().join("steamapps/appmanifest_1285190.acf"),
-            "\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"installdir\"\t\t\"Borderlands 4\"\n\t\"buildid\"\t\t\"26007962\"\n}",
+            "\"AppState\"\n{\n\t\"StateFlags\"\t\t\"1026\"\n\t\"installdir\"\t\t\"Borderlands 4\"\n\t\"buildid\"\t\t\"26007962\"\n\t\"UserConfig\"\n\t{\n\t\t\"language\"\t\t\"german\"\n\t}\n}",
         )
         .unwrap();
         let found = steam_install(steam.path()).unwrap();
         assert_eq!((found.store, found.build.as_deref(), found.busy), (Store::Steam, Some("26007962"), true));
         assert_eq!(found.folder, folder);
+        assert_eq!(found.language.as_deref(), Some("german"));
     }
 
     #[test]

@@ -4,6 +4,7 @@
 //! somebody else has changed it since, then it is left alone and reported.
 
 mod allow;
+mod cleaning;
 mod graphics;
 mod system;
 
@@ -18,6 +19,7 @@ use ts_rs::TS;
 pub use allow::{
     INPUT_SETTINGS, MENU_SETTINGS, SYSTEM_SETTINGS, check as check_allowed, variable as is_allowed_variable,
 };
+pub use cleaning::{Cleaning, ForeignLine};
 pub use system::{Outside, SystemSetting};
 
 use crate::files::{self, Kept};
@@ -36,6 +38,8 @@ pub enum IniFile {
     Input,
     GameUserSettings,
     DeviceProfiles,
+    /// Never written by a switch, only looked at for lines of other tools.
+    Scalability,
 }
 
 impl IniFile {
@@ -45,6 +49,7 @@ impl IniFile {
             Self::Input => "Input.ini",
             Self::GameUserSettings => "GameUserSettings.ini",
             Self::DeviceProfiles => "DeviceProfiles.ini",
+            Self::Scalability => "Scalability.ini",
         }
     }
 }
@@ -123,6 +128,9 @@ pub struct HistoryEntry {
     pub build: Option<String>,
     pub on: Vec<String>,
     pub off: Vec<String>,
+    /// Lines of other tools: how many were taken out, or put back (negative).
+    #[serde(default)]
+    pub cleaned: i32,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -133,6 +141,7 @@ struct Journal {
     own: Vec<Own>,
     originals: BTreeMap<IniFile, Original>,
     history: Vec<HistoryEntry>,
+    cleanings: Vec<Cleaning>,
     /// Set while a run is writing. Still set at the next start = the run was cut off.
     pending: Option<Pending>,
 }
@@ -298,7 +307,28 @@ impl Engine {
         let mut desk = Desk { own: self.journal.value.own.clone(), ..Desk::default() };
         let (steps, records) = self.work(&mut desk, on, off, build)?;
         self.tidy(&mut desk);
+        let entry = HistoryEntry {
+            time: now(),
+            build: build.map(str::to_owned),
+            on: on.iter().map(|s| s.id.clone()).collect(),
+            off: off.to_vec(),
+            cleaned: 0,
+        };
+        self.commit(&mut desk, idle, |journal| {
+            journal.records = records;
+            journal.history.push(entry);
+        })?;
+        let files = self.compare(desk.files.keys())?;
+        Ok(Outcome { steps, files })
+    }
 
+    /// Writes what lies on the desk, completely or not at all. `note` enters it in the journal.
+    fn commit(
+        &mut self,
+        desk: &mut Desk,
+        idle: impl Fn() -> Result<()>,
+        note: impl FnOnce(&mut Journal),
+    ) -> Result<()> {
         let changed: Vec<IniFile> = desk
             .files
             .iter()
@@ -307,30 +337,23 @@ impl Engine {
             .collect();
         let system: Vec<_> = desk.system.iter().filter(|(_, (now, then))| now != then).collect();
         if !changed.is_empty() || !system.is_empty() {
-            self.snapshot(&desk, &changed)?;
+            self.snapshot(desk, &changed)?;
             self.journal.value.pending = Some(Pending {
                 files: changed.clone(),
                 system: system.iter().map(|(setting, (now, _))| (**setting, now.clone())).collect(),
             });
             self.journal.save()?;
             idle()?; // the game may have been started meanwhile
-            let written = self.write_all(&desk, &changed, &system);
+            let written = self.write_all(desk, &changed, &system);
             if let Err(error) = written {
                 self.recover()?;
                 return Err(error);
             }
         }
         let journal = &mut self.journal.value;
-        journal.records = records;
+        note(journal);
         journal.own = std::mem::take(&mut desk.own);
         journal.pending = None;
-        let ids = |list: &mut dyn Iterator<Item = &String>| list.cloned().collect::<Vec<_>>();
-        journal.history.push(HistoryEntry {
-            time: now(),
-            build: build.map(str::to_owned),
-            on: ids(&mut on.iter().map(|s| &s.id)),
-            off: ids(&mut off.iter()),
-        });
         let excess = journal.history.len().saturating_sub(HISTORY);
         journal.history.drain(..excess);
         if let Err(error) = self.journal.save() {
@@ -340,19 +363,32 @@ impl Engine {
             return Err(error);
         }
         let _ = std::fs::remove_dir_all(self.data.join("pending"));
-        let files = self.compare(desk.files.keys())?;
-        Ok(Outcome { steps, files })
+        Ok(())
     }
 
-    /// Takes back every change.
+    /// Takes back every change, the newest first.
     pub fn remove_all(&mut self, build: Option<&str>, idle: impl Fn() -> Result<()>) -> Result<Outcome> {
-        let mut ids: Vec<String> = self.journal.value.records.iter().map(|r| r.switch.clone()).collect();
-        ids.sort();
-        ids.dedup();
-        let mut outcome = self.apply(&[], &ids, build, idle)?;
+        let mut steps = Vec::new();
+        while let Some(last) = self.journal.value.cleanings.last().map(|c| c.id) {
+            let newer = self.switches_since(last);
+            if !newer.is_empty() {
+                steps.extend(self.apply(&[], &newer, build, &idle)?.steps);
+            }
+            self.undo_cleaning(last, build, &idle)?;
+        }
+        let mut outcome = self.apply(&[], &self.switches_since(i64::MIN), build, idle)?;
+        steps.append(&mut outcome.steps);
+        outcome.steps = steps;
         let all: Vec<IniFile> = self.journal.value.originals.keys().copied().collect();
         outcome.files = self.compare(all.iter())?;
         Ok(outcome)
+    }
+
+    /// Ids of the switches that have changed something after this second.
+    fn switches_since(&self, time: i64) -> Vec<String> {
+        let records = self.journal.value.records.iter().filter(|r| r.time > time);
+        let ids: std::collections::BTreeSet<_> = records.map(|r| r.switch.clone()).collect();
+        ids.into_iter().collect()
     }
 
     fn work(

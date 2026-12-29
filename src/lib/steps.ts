@@ -1,14 +1,16 @@
+import type { IniFile } from '@/bindings/IniFile'
 import type { Step } from '@/bindings/Step'
 import type { Target } from '@/bindings/Target'
 
 type Translate = (key: string, named?: Record<string, unknown>) => string
 
-const FILES = {
+export const fileNames: Record<IniFile, string> = {
   engine: 'Engine.ini',
   input: 'Input.ini',
   gameUserSettings: 'GameUserSettings.ini',
   deviceProfiles: 'DeviceProfiles.ini',
-} as const
+  scalability: 'Scalability.ini',
+}
 
 /** A step of the catalogue as the line it writes. */
 export function stepText(step: Step, t: Translate): string {
@@ -23,9 +25,9 @@ export function stepText(step: Step, t: Translate): string {
 export function targetText(target: Target, t: Translate): { place: string; name: string } {
   switch (target.kind) {
     case 'ini':
-      return { place: FILES[target.file], name: target.key }
+      return { place: fileNames[target.file], name: target.key }
     case 'profile':
-      return { place: FILES.deviceProfiles, name: target.variable }
+      return { place: fileNames.deviceProfiles, name: target.variable }
     case 'graphics':
       return { place: t('switches.inMenu'), name: target.option }
     case 'system':

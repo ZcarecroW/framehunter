@@ -40,6 +40,7 @@ export const screens = () =>
     ['/care', 'pc-check'],
     ['/care?view=crashes', 'crashes'],
     ['/care?view=saves', 'saves'],
+    ['/care?view=clean', 'space-old'],
     ['/myths', 'myths-page'],
     ['/history', 'history-page'],
     ['/settings', 'settings-page'],

@@ -15,6 +15,7 @@ import ModDatabase from '@/components/mods/ModDatabase.vue'
 import ModRow from '@/components/mods/ModRow.vue'
 import PackageDialog from '@/components/mods/PackageDialog.vue'
 import SdkCard from '@/components/mods/SdkCard.vue'
+import { useLoad } from '@/composables/useLoad'
 import { useWork } from '@/composables/useWork'
 import { api } from '@/lib/ipc'
 import { isNewer } from '@/lib/versions'
@@ -41,10 +42,8 @@ const view = computed({
   set: (value) => void router.replace({ query: { view: value } }),
 })
 
-async function load() {
-  if (store.missing) return
-  mods.value = (await run('load', api.mods)) ?? mods.value
-}
+/** Rows report changes at any time, also while a download runs. */
+const { load } = useLoad(api.mods, (view) => (mods.value = view))
 const names = computed(() => new Map(mods.value?.mods.map(({ one }) => [one.id, one.name])))
 const installed = computed(() => new Set(mods.value?.mods.flatMap(({ one }) => (one.entry ? [one.entry] : []))))
 const entryOf = (id: string | null) => (id ? database.value?.entries.find((one) => one.id === id) : undefined)
@@ -84,18 +83,18 @@ async function park(on: boolean) {
   await load()
 }
 
-let unlisten: (() => void) | undefined
+const listening = getCurrentWebview()
+  .onDragDropEvent(({ payload }) => {
+    dropping.value = payload.type === 'enter' || payload.type === 'over'
+    if (payload.type === 'drop' && payload.paths.length && !store.missing) void openPaths(payload.paths)
+  })
+  .catch(() => undefined)
+onBeforeUnmount(async () => (await listening)?.())
 onMounted(async () => {
+  if (store.missing) return
   await load()
   database.value = await api.modDatabase(false).catch(() => null)
-  unlisten = await getCurrentWebview()
-    .onDragDropEvent(({ payload }) => {
-      dropping.value = payload.type === 'enter' || payload.type === 'over'
-      if (payload.type === 'drop' && payload.paths.length) void openPaths(payload.paths)
-    })
-    .catch(() => undefined)
 })
-onBeforeUnmount(() => unlisten?.())
 </script>
 
 <template>

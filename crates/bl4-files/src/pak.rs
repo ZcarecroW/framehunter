@@ -49,6 +49,17 @@ pub struct Pak {
     methods: Vec<String>,
 }
 
+impl Entry {
+    /// Its place in the pak, with the copy of its record in front of the data.
+    pub(crate) fn place(&self) -> std::ops::Range<u64> {
+        self.offset..self.offset.saturating_add(self.header()).saturating_add(self.packed)
+    }
+
+    fn header(&self) -> u64 {
+        53 + if self.method == 0 { 0 } else { 4 + 16 * self.blocks.len() as u64 }
+    }
+}
+
 struct Footer {
     version: u32,
     index_offset: u64,
@@ -110,8 +121,8 @@ impl Pak {
         let mut file = File::open(path).map_err(io(path))?;
         let len = file.seek(SeekFrom::End(0)).map_err(io(path))?;
         // Every file starts with a copy of its own record
-        let header = 53 + if entry.method == 0 { 0 } else { 4 + 16 * entry.blocks.len() as u64 };
-        let packed = read_part(&mut file, path, len, entry.offset.saturating_add(header), entry.packed)?;
+        let start = entry.offset.saturating_add(entry.header());
+        let packed = read_part(&mut file, path, len, start, entry.packed)?;
         if method.is_empty() {
             return Ok(packed);
         }

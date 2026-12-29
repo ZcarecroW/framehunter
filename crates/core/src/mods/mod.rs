@@ -611,7 +611,14 @@ mod tests {
         fn new() -> Self {
             let dir = tempfile::tempdir().unwrap();
             let folder = dir.path().join("Game");
-            let game = Install { folder, store: Store::Other, build: None, busy: false, launch: None };
+            let game = Install {
+                folder,
+                store: Store::Other,
+                build: None,
+                busy: false,
+                launch: None,
+                language: None,
+            };
             let world = Self { dir, game };
             world.write(EXE, b"MZ");
             for patch in ["0", "23"] {

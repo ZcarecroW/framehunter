@@ -322,7 +322,14 @@ mod tests {
             files::write(&folder.join("OakGame/Binaries/Win64/Borderlands4.exe"), b"MZ").unwrap();
             Self {
                 _dir: dir,
-                game: Install { folder, store: Store::Other, build: None, busy: false, launch: None },
+                game: Install {
+                    folder,
+                    store: Store::Other,
+                    build: None,
+                    busy: false,
+                    launch: None,
+                    language: None,
+                },
             }
         }
 

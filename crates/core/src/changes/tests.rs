@@ -317,3 +317,96 @@ fn remembers_what_was_done() {
         engine.history().iter().map(|h| (h.on.len(), h.off.len(), h.build.clone())).collect();
     assert_eq!(history, [(1, 0, Some("1".into())), (0, 1, Some("2".into()))]);
 }
+
+const PACKAGE: &str = "; Ultimate Engine.ini\r\n[Core.System]\r\nPaths=../../../Engine/Content\r\n\r\n[SystemSettings]\r\n; speed\r\nr.NoSuchThing=1\r\nr.Fog=1\r\nr.Bloom=0\r\n\r\n[ConsoleVariables]\r\nr.Other=1\r\n";
+
+fn names(lines: &[ForeignLine]) -> Vec<&str> {
+    lines.iter().map(|l| l.name.as_str()).collect()
+}
+
+#[test]
+fn lines_of_other_tools_go_and_come_back() {
+    let profiles = "[Windows DeviceProfile]\r\n+CVars=r.Lumen.X=1\r\n";
+    let world = World::new(&[("Engine.ini", PACKAGE), ("DeviceProfiles.ini", profiles)]);
+    let mut engine = world.engine();
+    let found = engine.foreign().unwrap();
+    assert_eq!(names(&found), ["r.NoSuchThing", "r.Fog", "r.Bloom", "r.Other", "r.Lumen.X"]);
+    assert_eq!((found[4].file, found[4].value.as_str()), (IniFile::DeviceProfiles, "1"));
+
+    // A switch takes a line over: it is not foreign any more
+    engine.apply(&[fog("0")], &[], None, idle).unwrap();
+    let found = engine.foreign().unwrap();
+    assert_eq!(names(&found), ["r.NoSuchThing", "r.Bloom", "r.Other", "r.Lumen.X"]);
+
+    engine.clean(&found, None, idle).unwrap();
+    let left = "; Ultimate Engine.ini\r\n[Core.System]\r\nPaths=../../../Engine/Content\r\n\r\n[SystemSettings]\r\n; speed\r\nr.Fog=0\r\n\r\n";
+    assert_eq!(world.text("Engine.ini").unwrap(), left);
+    assert_eq!(world.text("DeviceProfiles.ini").unwrap(), "");
+    assert!(engine.foreign().unwrap().is_empty());
+    assert_eq!((engine.cleanings()[0].lines, engine.history().last().unwrap().cleaned), (4, 4));
+
+    // Everything back, in whatever order things were switched
+    engine
+        .apply(
+            &[switch("critters", &[(ini(IniFile::Engine, SYSTEM_SETTINGS, "gbx.Critters.Enabled"), "0")])],
+            &[],
+            None,
+            idle,
+        )
+        .unwrap();
+    let outcome = world.engine().remove_all(None, idle).unwrap();
+    assert!(outcome.files.iter().all(|f| f.as_before), "{outcome:?}");
+    assert_eq!(world.text("Engine.ini").unwrap(), PACKAGE);
+    assert_eq!(world.text("DeviceProfiles.ini").unwrap(), profiles);
+    assert!(!world.data().join("cleaned").join("1").exists());
+}
+
+#[test]
+fn a_cleaning_can_be_undone_while_switches_are_on() {
+    let world = World::new(&[("Engine.ini", PACKAGE)]);
+    let mut engine = world.engine();
+    let all = engine.foreign().unwrap();
+    engine.clean(&all, None, idle).unwrap();
+    assert_eq!(
+        world.text("Engine.ini").unwrap(),
+        "; Ultimate Engine.ini\r\n[Core.System]\r\nPaths=../../../Engine/Content\r\n\r\n"
+    );
+    engine.apply(&[fog("0")], &[], None, idle).unwrap();
+    engine.undo_cleaning(engine.cleanings()[0].id, None, idle).unwrap();
+    let text = world.text("Engine.ini").unwrap();
+    assert!(text.contains("r.NoSuchThing=1\r\nr.Fog=1\r\nr.Bloom=0") && text.contains("r.Other=1"), "{text}");
+    // Unreal takes the last line, and that is the one of the switch
+    assert_eq!(Ini::parse(text.as_bytes()).get(SYSTEM_SETTINGS, "r.Fog"), Some("0"));
+    assert_eq!(engine.states().unwrap()["fog"], SwitchState::On);
+}
+
+#[test]
+fn only_lines_that_are_still_there_are_taken_out() {
+    let world = World::new(&[("Engine.ini", PACKAGE)]);
+    let mut engine = world.engine();
+    let all = engine.foreign().unwrap();
+    std::fs::write(world.config().join("Engine.ini"), PACKAGE.replace("r.Fog=1", "r.Fog=2")).unwrap();
+    assert!(matches!(engine.clean(&all, None, idle), Err(Error::Invalid(_))));
+    assert!(matches!(engine.clean(&all[..1], None, || Err(Error::GameRunning)), Err(Error::GameRunning)));
+    assert!(world.text("Engine.ini").unwrap().contains("r.NoSuchThing"));
+    assert!(engine.cleanings().is_empty());
+    assert!(engine.undo_cleaning(5, None, idle).is_err());
+}
+
+#[test]
+fn a_cut_off_cleaning_leaves_the_old_file() {
+    let world = World::new(&[("Engine.ini", PACKAGE)]);
+    let mut engine = world.engine();
+    let all = engine.foreign().unwrap();
+    // The game starts between the check and the write
+    let asked = Cell::new(0);
+    let starts = || {
+        asked.set(asked.get() + 1);
+        if asked.get() > 1 { Err(Error::GameRunning) } else { Ok(()) }
+    };
+    assert!(matches!(engine.clean(&all, None, starts), Err(Error::GameRunning)));
+    assert_eq!(world.text("Engine.ini").unwrap(), PACKAGE);
+    let engine = world.engine();
+    assert_eq!(world.text("Engine.ini").unwrap(), PACKAGE);
+    assert!(engine.cleanings().is_empty());
+}

@@ -470,7 +470,8 @@
     "hertz": "{n} Hz",
     "board": "Mainboard",
     "bios": "BIOS of {date}",
-    "private": "This stays on your PC."
+    "private": "This stays on your PC.",
+    "viewClean": "Clean up"
   },
   "check": {
     "gb": "{n} GB",
@@ -584,12 +585,65 @@
     "emptyText": "One is made by itself every time you play through FrameHunter.",
     "keep": "FrameHunter tidies up automatic backups: the last 20 stay, and for 30 days one per day. Your own ones stay until you delete them."
   },
+  "leftovers": {
+    "title": "Entries of other tools",
+    "intro": "Ready-made Engine.ini packages often write hundreds of lines into the configuration. FrameHunter has looked up each of them in your game.",
+    "loading": "Looking up the entries in the game",
+    "none": "There is nothing foreign in your configuration files.",
+    "verdict": {
+      "unknown": { "title": "Unknown to the game", "text": "These names do not exist in the program. The lines do nothing." },
+      "overruled": { "title": "Overruled by the game", "text": "The graphics menu sets these values itself and takes precedence. The lines do nothing." },
+      "sameAsGame": { "title": "The game has this anyway", "text": "The game already uses these values by itself." },
+      "works": { "title": "Can have an effect", "text": "Keep these lines if you set them on purpose." },
+      "cannotTell": { "title": "Cannot be judged", "text": "FrameHunter cannot look up what the game makes of these." }
+    },
+    "count": "{n} entry | {n} entries",
+    "showOf": "Show {n} entry: {name} | Show {n} entries: {name}",
+    "remove": "Nothing chosen | Remove {n} entry | Remove {n} entries",
+    "removed": "{n} foreign entry removed | {n} foreign entries removed",
+    "back": "{n} foreign entry is back | {n} foreign entries are back",
+    "cleaned": "{n} entry removed, {date} | {n} entries removed, {date}",
+    "putBack": "Put back"
+  },
+  "space": {
+    "title": "Disk space",
+    "loading": "Measuring the files of the game",
+    "used": "Borderlands 4 takes {size}",
+    "spare": "Up to {size} of it is not needed on your PC.",
+    "nothingSpare": "None of it is superfluous.",
+    "free": "The drive has {size} left.",
+    "part": { "needed": "Needed by the game", "voices": "Other languages", "old": "Old copies" },
+    "oldTitle": "Old copies from updates",
+    "oldText": "Every update brings new versions and leaves the old ones behind. The game only reads the newest.",
+    "voicesTitle": "Voices",
+    "voicesText": "Keep every language that you choose as \"Audio Language\" in the game. The others stay silent afterwards.",
+    "keep": { "always": "Always needed by the game", "store": "Chosen in Steam", "windows": "Language of your PC" },
+    "gone": "Free already",
+    "chooseOthers": "Choose all others",
+    "chosen": "{size} chosen",
+    "nothingChosen": "Nothing chosen",
+    "empty": "Free up",
+    "confirmTitle": "Free up {size}?",
+    "confirmText": "FrameHunter deletes this data from the files of the game. Only the store can bring it back, by downloading it again.",
+    "confirmVoices": "These voices stay silent afterwards: {names}.",
+    "doneTitle": "{size} are free",
+    "doneText": "The next update of the game will leave old copies again. Have another look here after it.",
+    "backTitle": "Bring everything back",
+    "backSteam": "Steam checks all files of the game and downloads {size} again.",
+    "backEpic": "Open the library in the Epic Games Launcher, click the three dots at Borderlands 4, then \"Manage\" and \"Verify\". Epic downloads {size} again.",
+    "backOther": "Let the store your game comes from verify the files. It downloads {size} again.",
+    "backButton": "Let Steam check",
+    "notPossible": "This does not work on this drive. It needs the file system NTFS.",
+    "proof": "Another program has shown the way. We have not checked it in the running game ourselves yet."
+  },
   "myths": {
     "intro": "Popular tips that bring nothing in Borderlands 4 or do harm. You cannot switch them on here, but you can read why.",
     "quote": "\"{tip}\"",
     "verdict": { "nothing": "Brings nothing", "partly": "Only sometimes", "harmful": "Does harm" },
     "looked": "Looked up in your game, does not exist:",
-    "nowThere": "Some of it does exist in your version by now. We will look into it."
+    "nowThere": "Some of it does exist in your version by now. We will look into it.",
+    "dead": "Your files hold {n} entry that does nothing | Your files hold {n} entries that do nothing",
+    "deadShow": "Show"
   },
   "history": {
     "title": "All changes",
@@ -606,7 +660,8 @@
     "allBack": "Everything is as before",
     "allBackText": "Every file matches its state before the first change, character by character.",
     "mostlyBack": "All changes by FrameHunter are taken back",
-    "mostlyBackText": "The game or another program has changed something in these files, too. That is kept: {files}"
+    "mostlyBackText": "The game or another program has changed something in these files, too. That is kept: {files}",
+    "resetLines": "{n} removed entry comes back. | {n} removed entries come back."
   },
   "updates": {
     "title": "Updates",

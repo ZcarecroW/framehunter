@@ -9,6 +9,7 @@ use bl4_files::layers::{GamePaks, PakName};
 use bl4_files::locate::{self, Install};
 use bl4_files::pak::Pak;
 use bl4_files::toc::Toc;
+use bl4_files::waste::{self, Waste};
 
 const HELP: &str = "bl4-inspect [--game <folder>] <command>
 
@@ -17,7 +18,8 @@ const HELP: &str = "bl4-inspect [--game <folder>] <command>
   options [option]           what each graphics option sets
   list <text>                files whose path contains the text, with patch level and pak
   extract <text> <folder>    copies the newest version of those files out of the paks
-  pak <file>                 what a mod pak replaces, and whether the game would load it";
+  pak <file>                 what a mod pak replaces, and whether the game would load it
+  waste                      room that old patches and other voice languages take";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -48,6 +50,7 @@ fn run(args: &[String]) -> Outcome {
         ("options", [name]) => options(&find(game)?, Some(name)),
         ("list", [text]) => list(&find(game)?, text),
         ("extract", [text, folder]) => extract(&find(game)?, text, Path::new(folder)),
+        ("waste", []) => waste(&find(game)?),
         _ => Err(HELP.into()),
     }
 }
@@ -101,6 +104,20 @@ fn show(game: &Install, names: &[String]) -> Outcome {
                 level.value, level.option, level.level
             );
         }
+    }
+    Ok(())
+}
+
+fn waste(game: &Install) -> Outcome {
+    let paks = GamePaks::scan(&game.paks()).map_err(text)?;
+    let print = |what: &str, list: &[Waste]| {
+        let bytes: u64 = list.iter().map(Waste::bytes).sum();
+        let holes: usize = list.iter().map(|w| w.holes.len()).sum();
+        println!("{:>8.2} GB  {what} ({} files, {holes} places)", bytes as f64 / 1e9, list.len());
+    };
+    print("replaced by patches", &waste::old_copies(&paks).map_err(text)?);
+    for (language, list) in waste::voices(&paks).map_err(text)? {
+        print(&format!("voices: {language}"), &list);
     }
     Ok(())
 }

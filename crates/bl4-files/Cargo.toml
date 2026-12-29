@@ -15,6 +15,7 @@ testing = []
 [dependencies]
 memchr = "2"
 oozextract = "0.5.8"
+similar = { version = "3.3", default-features = false }
 thiserror = "2"
 
 [target.'cfg(windows)'.dependencies]

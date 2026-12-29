@@ -12,6 +12,7 @@ pub mod locate;
 pub mod pak;
 mod reader;
 pub mod toc;
+pub mod waste;
 
 use std::path::PathBuf;
 

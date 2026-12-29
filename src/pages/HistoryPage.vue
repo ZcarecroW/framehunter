@@ -27,6 +27,8 @@ onMounted(async () => {
 })
 
 const names = (ids: string[]) => ids.map((id) => store.tweak(id)).map((tweak, i) => (tweak ? say(tweak.name) : ids[i])).join(', ')
+/** Lines of other tools that are taken out right now. */
+const cleaned = computed(() => (history.value ?? []).reduce((all, entry) => all + entry.cleaned, 0))
 const changedFiles = computed(() => result.value?.files.filter((file) => !file.asBefore).map((file) => file.name) ?? [])
 
 async function removeAll() {
@@ -50,13 +52,13 @@ async function removeAll() {
           <section class="surface flex flex-wrap items-center gap-4 p-5">
             <div class="min-w-0 flex-1 basis-72 space-y-1">
               <h2 class="heading">{{ t('history.reset') }}</h2>
-              <p class="max-w-prose text-sm text-muted">{{ t('history.resetHint', { n: store.onCount }, store.onCount) }}</p>
+              <p class="max-w-prose text-sm text-muted">{{ t('history.resetHint', { n: store.onCount }, store.onCount) }} <template v-if="cleaned > 0">{{ t('history.resetLines', { n: cleaned }, cleaned) }}</template></p>
             </div>
             <UButton
               icon="nucleo:undo"
               color="neutral"
               variant="outline"
-              :disabled="!store.onCount || store.locked"
+              :disabled="!(store.onCount || cleaned > 0) || store.locked"
               :loading="busy === 'reset'"
               data-testid="reset-all"
               @click="removeAll"
@@ -81,6 +83,9 @@ async function removeAll() {
                 <time class="w-40 shrink-0 text-muted">{{ date(entry.time) }}</time>
                 <div class="min-w-0 flex-1 basis-60 space-y-0.5">
                   <p v-if="entry.on.length" class="flex gap-2"><UIcon name="nucleo:plus" class="mt-0.5 size-4 shrink-0 text-success" /><span class="sr-only">{{ t('history.on') }}</span>{{ names(entry.on) }}</p>
+                  <p v-if="entry.cleaned" class="flex gap-2 text-toned">
+                    <UIcon :name="entry.cleaned > 0 ? 'nucleo:trash' : 'nucleo:undo'" class="mt-0.5 size-4 shrink-0 text-muted" />{{ t(entry.cleaned > 0 ? 'leftovers.removed' : 'leftovers.back', { n: Math.abs(entry.cleaned) }, Math.abs(entry.cleaned)) }}
+                  </p>
                   <p v-if="entry.off.length" class="flex gap-2 text-toned"><UIcon name="nucleo:minus" class="mt-0.5 size-4 shrink-0 text-muted" /><span class="sr-only">{{ t('history.off') }}</span>{{ names(entry.off) }}</p>
                 </div>
                 <span v-if="entry.build" class="text-xs text-muted">{{ t('game.version', { build: entry.build }) }}</span>
