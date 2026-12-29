@@ -48,6 +48,40 @@ pub fn write(path: &Path, data: &[u8]) -> Result<()> {
     }
 }
 
+/// Copies a file of any size, completely or not at all, and returns its hash.
+pub fn copy(from: &Path, to: &Path) -> Result<String> {
+    let folder = to.parent().ok_or_else(|| Error::Invalid(format!("{} has no folder", to.display())))?;
+    std::fs::create_dir_all(folder).map_err(at(folder))?;
+    let mut source = std::fs::File::open(from).map_err(at(from))?;
+    let mut temp = tempfile::Builder::new().prefix(PREFIX).tempfile_in(folder).map_err(at(to))?;
+    let sum = pass_through(&mut source, &mut temp).map_err(at(to))?;
+    temp.as_file().sync_all().map_err(at(to))?;
+    temp.persist(to).map_err(|e| at(to)(e.error))?;
+    Ok(sum)
+}
+
+/// `None` = there is no such file.
+pub fn hash_of(path: &Path) -> Result<Option<String>> {
+    match std::fs::File::open(path) {
+        Ok(mut file) => pass_through(&mut file, &mut std::io::sink()).map(Some).map_err(at(path)),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(at(path)(e)),
+    }
+}
+
+fn pass_through(from: &mut impl std::io::Read, to: &mut impl Write) -> std::io::Result<String> {
+    let mut sum = Sha256::new();
+    let mut buffer = vec![0; 1 << 20];
+    loop {
+        let count = from.read(&mut buffer)?;
+        if count == 0 {
+            return Ok(sum.finalize().iter().map(|b| format!("{b:02x}")).collect());
+        }
+        sum.update(&buffer[..count]);
+        to.write_all(&buffer[..count])?;
+    }
+}
+
 pub fn remove(path: &Path) -> Result<()> {
     match std::fs::remove_file(path) {
         Err(e) if e.kind() != ErrorKind::NotFound => Err(at(path)(e)),
@@ -142,6 +176,18 @@ mod tests {
         assert_eq!(std::fs::read_dir(path.parent().unwrap()).unwrap().count(), 1, "no temporary file stays");
         set_read_only(&path, false).unwrap();
         assert_eq!(read(&dir.path().join("missing")).unwrap(), None);
+    }
+
+    #[test]
+    fn copies_and_hashes() {
+        let dir = tempfile::tempdir().unwrap();
+        let (from, to) = (dir.path().join("a"), dir.path().join("new/b"));
+        std::fs::write(&from, vec![7u8; 3 << 20]).unwrap();
+        let sum = copy(&from, &to).unwrap();
+        assert_eq!(sum, sha256(&vec![7u8; 3 << 20]));
+        assert_eq!(hash_of(&to).unwrap(), Some(sum));
+        assert_eq!(hash_of(&dir.path().join("missing")).unwrap(), None);
+        assert_eq!(std::fs::read_dir(to.parent().unwrap()).unwrap().count(), 1);
     }
 
     #[test]

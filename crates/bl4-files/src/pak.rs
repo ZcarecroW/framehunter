@@ -327,9 +327,13 @@ fn join(mount: &str, folder: &str, name: &str) -> String {
     path
 }
 
-#[cfg(test)]
-pub(crate) mod tests {
-    use super::*;
+#[cfg(any(test, feature = "testing"))]
+pub use testing::build;
+
+/// Small paks for tests, here and in other crates.
+#[cfg(any(test, feature = "testing"))]
+mod testing {
+    use super::MAGIC;
 
     pub fn text(out: &mut Vec<u8>, s: &str) {
         out.extend((s.len() as i32 + 1).to_le_bytes());
@@ -338,7 +342,7 @@ pub(crate) mod tests {
     }
 
     /// Builds a small uncompressed version 11 pak, laid out like the game's own.
-    pub fn build_v11(mount: &str, files: &[(&str, &[u8])]) -> Vec<u8> {
+    pub fn build(mount: &str, files: &[(&str, &[u8])]) -> Vec<u8> {
         let mut data = Vec::new();
         let mut encoded = Vec::new();
         let mut names = (files.len() as u32).to_le_bytes().to_vec();
@@ -382,7 +386,7 @@ pub(crate) mod tests {
         data
     }
 
-    fn footer(data: &mut Vec<u8>, version: u32, at: u64, size: u64, names: usize) {
+    pub fn footer(data: &mut Vec<u8>, version: u32, at: u64, size: u64, names: usize) {
         if version >= 7 {
             data.extend([0u8; 16]);
         }
@@ -396,6 +400,12 @@ pub(crate) mod tests {
         data.extend([0u8; 20]);
         data.extend(vec![0u8; names * 32]);
     }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::testing::{footer, text};
+    use super::*;
 
     fn save(bytes: &[u8]) -> tempfile::NamedTempFile {
         let file = tempfile::NamedTempFile::new().unwrap();
@@ -405,7 +415,7 @@ pub(crate) mod tests {
 
     #[test]
     fn lists_and_reads_a_current_pak() {
-        let bytes = build_v11("../../../", &[("OakGame/Config/A.ini", b"[X]\nA=1"), ("top.txt", b"hello")]);
+        let bytes = build("../../../", &[("OakGame/Config/A.ini", b"[X]\nA=1"), ("top.txt", b"hello")]);
         let file = save(&bytes);
         let pak = Pak::open(file.path()).unwrap();
         assert_eq!(pak.version, 11);
@@ -418,7 +428,7 @@ pub(crate) mod tests {
 
     #[test]
     fn puts_the_mount_point_in_front() {
-        let file = save(&build_v11("../../../OakGame/Content/", &[("Movies/x.bk2", b"1")]));
+        let file = save(&build("../../../OakGame/Content/", &[("Movies/x.bk2", b"1")]));
         assert_eq!(Pak::open(file.path()).unwrap().entries[0].path, "OakGame/Content/Movies/x.bk2");
     }
 
@@ -442,7 +452,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_damaged_pak_is_an_error_and_never_a_panic() {
-        let good = build_v11("../../../", &[("OakGame/Config/A.ini", b"[X]\nA=1")]);
+        let good = build("../../../", &[("OakGame/Config/A.ini", b"[X]\nA=1")]);
         assert!(Pak::open(save(b"no pak at all").path()).is_err());
         assert!(Pak::open(save(&[]).path()).is_err());
         // One file for all rounds: creating thousands is what would take time

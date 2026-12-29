@@ -28,6 +28,12 @@ pub enum Error {
     Offline(String),
     #[error("{url} answers with {status}")]
     Server { status: u16, url: String },
+    /// Something that FrameHunter did not put there lies in the way and stays untouched.
+    #[error("{0} belongs to somebody else")]
+    Foreign(PathBuf),
+    /// Mods in Python need the SDK first.
+    #[error("the Python SDK is not installed")]
+    NeedsSdk,
     #[error("not allowed: {0}")]
     NotAllowed(String),
     #[error("{0}")]

@@ -28,6 +28,7 @@ pub enum BackupReason {
     /// Made by the user: never removed by itself.
     Manual,
     BeforePlay,
+    BeforeMods,
     BeforeRestore,
 }
 

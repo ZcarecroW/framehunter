@@ -11,11 +11,13 @@ pub mod facts;
 pub mod files;
 pub mod game;
 pub mod measure;
+pub mod mods;
 pub mod net;
 pub mod outside;
 pub mod pc;
 pub mod play;
 pub mod saves;
+pub mod share;
 pub mod updates;
 
 pub use error::{Error, Result};

@@ -8,6 +8,10 @@ rust-version = "1.101"
 license = "MIT"
 publish = false
 
+[features]
+# Builds small paks for the tests of other crates
+testing = []
+
 [dependencies]
 memchr = "2"
 oozextract = "0.5.8"

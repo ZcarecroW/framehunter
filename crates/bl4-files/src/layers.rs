@@ -146,7 +146,7 @@ impl Found {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pak::tests::build_v11;
+    use crate::pak::build;
 
     fn order(name: &str) -> u64 {
         PakName::parse(name).order
@@ -187,7 +187,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         for (pak, path, content) in files {
             let file = dir.path().join(pak);
-            std::fs::write(&file, build_v11("../../../", &[(path, content)])).unwrap();
+            std::fs::write(&file, build("../../../", &[(path, content)])).unwrap();
             std::fs::write(file.with_extension("utoc"), b"").unwrap();
             std::fs::write(file.with_extension("ucas"), b"").unwrap();
         }
@@ -212,7 +212,7 @@ mod tests {
     fn a_mod_does_not_answer_for_the_game() {
         let dir = game_folder(&[("pakchunk0-Windows_0_P.pak", "A.ini", b"game")]);
         let fake = dir.path().join("pakchunk0-Windows_99_P.pak");
-        std::fs::write(&fake, build_v11("../../../", &[("A.ini", b"mod")])).unwrap();
+        std::fs::write(&fake, build("../../../", &[("A.ini", b"mod")])).unwrap();
         let newest = GamePaks::scan(dir.path()).unwrap().newest(|_| true).unwrap();
         assert_eq!(newest["a.ini"].read().unwrap(), b"game");
     }

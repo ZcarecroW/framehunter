@@ -20,10 +20,13 @@ sha2 = "0.11"
 sysinfo = { version = "0.40", default-features = false, features = ["disk", "system"] }
 tempfile = "3"
 thiserror = "2"
+tokio = { version = "1", features = ["rt"] }
+toml = "1"
 ts-rs = { version = "12", features = ["serde-compat"] }
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+bl4-files = { path = "../bl4-files", version = "0.1.0", features = ["testing"] }
 tokio = { version = "1", features = ["net", "rt", "time"] }
 
 [target.'cfg(windows)'.dependencies]
