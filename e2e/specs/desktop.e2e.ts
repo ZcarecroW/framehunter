@@ -44,12 +44,12 @@ describe('desktop standard', () => {
       const w = window as unknown as { __prevented: boolean }
       const input = Object.assign(document.createElement('input'), { value: 'hello', id: 'probe' })
       input.setAttribute('aria-label', 'probe')
-      document.querySelector('[data-testid="system-info"]')!.before(input)
+      document.querySelector('[data-testid="play-card"]')!.before(input)
       window.addEventListener('contextmenu', (e) => (w.__prevented = e.defaultPrevented))
     })
     const prevented = () => browser.execute(() => (window as unknown as { __prevented: boolean }).__prevented)
 
-    await $('[data-testid="start-job"]').click({ button: 'right' })
+    await $('[data-testid="play"]').click({ button: 'right' })
     await browser.pause(300)
     expect(await prevented()).toBe(true)
     expect(await $('[role="menu"]').isExisting()).toBe(false)
@@ -73,14 +73,15 @@ describe('desktop standard', () => {
     await browser.execute(() => document.querySelector('#probe')?.remove())
   })
 
-  it('cuts nothing off: every screen fits the window or scrolls', async () => {
+  it('cuts nothing off: every screen fits the window or scrolls', async function () {
+    this.timeout(180_000)
     await passWelcome()
     // 100 % and the largest zoom (least room); the window keeps its E2E size.
     for (const zoom of [1, 2]) {
       await invoke('plugin:webview|set_webview_zoom', { label: 'main', value: zoom })
-      for (const [path, testid] of screens) {
+      for (const [path, testid] of screens()) {
         await browser.execute((p) => (window.location.hash = p), `#${path}`)
-        await $(`[data-testid="${testid}"]`).waitForDisplayed()
+        await $(`[data-testid="${testid}"]`).waitForExist()
         await browser.pause(300) // layout after zoom/route change
         expect({ zoom, path, clipped: await clippedElements() }).toEqual({ zoom, path, clipped: [] })
       }

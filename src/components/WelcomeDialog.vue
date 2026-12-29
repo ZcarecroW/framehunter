@@ -9,7 +9,9 @@ import { useI18n } from 'vue-i18n'
 import appIcon from '@/assets/app-icon.svg'
 import { useAutostart } from '@/composables/useAutostart'
 import { useErrorToast } from '@/composables/useErrorToast'
+import type { Goal } from '@/bindings/Goal'
 import { currentPlatform } from '@/lib/platform'
+import { useHunterStore } from '@/stores/hunter'
 import { useSettingsStore } from '@/stores/settings'
 
 const { t } = useI18n()
@@ -19,6 +21,12 @@ const colorModeChoice = useColorMode().store
 const autostart = useAutostart()
 const askAutostart = autostart.available && currentPlatform() !== 'windows'
 const startAtLogin = ref(false)
+const hunter = useHunterStore()
+const goal = computed({
+  get: () => hunter.settings?.goal ?? 'smooth',
+  set: (value: Goal) => void hunter.saveSettings({ goal: value }).catch(showError),
+})
+const goals = computed(() => (['smooth', 'fps', 'looks', 'weak'] as const).map((value) => ({ label: t(`goals.${value}.name`), description: t(`goals.${value}.text`), value })))
 
 const open = computed({
   get: () => !settings.welcomeDone,
@@ -62,7 +70,11 @@ async function finish() {
           </div>
         </div>
 
-        <UFormField :label="t('settings.colorMode')">
+        <UFormField :label="t('welcome.goal')">
+          <URadioGroup v-model="goal" :items="goals" variant="table" />
+        </UFormField>
+
+        <UFormField :label="t('settings.colorMode')" data-testid="welcome-color-mode">
           <URadioGroup v-model="colorModeChoice" :items="colorModes" orientation="horizontal" variant="card" indicator="hidden" />
         </UFormField>
 
@@ -73,6 +85,7 @@ async function finish() {
           :description="t('settings.startupHint')"
         />
 
+        <p class="flex gap-2 text-sm text-toned"><UIcon name="nucleo:shield-check" class="mt-0.5 size-4 shrink-0 text-success" />{{ t('welcome.promise') }}</p>
         <p class="text-xs text-muted">{{ t('welcome.later') }}</p>
 
         <div class="flex justify-end">

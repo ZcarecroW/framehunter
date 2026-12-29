@@ -17,6 +17,7 @@ import { restoreView } from './lib/background'
 import { routerErrorHandler, vueErrorHandler } from './lib/errorCollector'
 import { applyPlatformAttributes } from './lib/platform'
 import { router } from './router'
+import { useHunterStore } from './stores/hunter'
 import { useSettingsStore } from './stores/settings'
 
 // Nucleo icons as a local Iconify collection: `nucleo:<name>` works in every Nuxt UI component.
@@ -38,6 +39,8 @@ app.runWithContext(() => {
   if (import.meta.env.DEV && (forced === 'light' || forced === 'dark')) mode.store.value = forced
 })
 await useSettingsStore().load()
+// What every page needs. A failure here must not keep the window from opening: the pages explain it.
+if (isTauri()) await useHunterStore().load().catch((error: unknown) => console.error('start', error))
 // The app's own zoom level (browser zoom is off, window.rs); 1 = nothing to do.
 const zoom = useSettingsStore().zoom
 if (zoom !== 1) await app.runWithContext(() => useZoom().apply(zoom))

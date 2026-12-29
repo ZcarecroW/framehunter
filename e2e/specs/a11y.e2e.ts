@@ -5,14 +5,7 @@
 // is compared with what WebKitGTK reports (GTK settings, e.g. GTK_THEME=Adwaita:dark); forced colors skip.
 import { $, $$, browser, expect } from '@wdio/globals'
 import { axe, describeIssues, emulateMedia, focused, hasCdp } from '../a11y.ts'
-import { passWelcome } from '../app.ts'
-
-async function go(path: string, testid: string) {
-  await browser.execute((p) => {
-    window.location.hash = p
-  }, `#${path}`)
-  await $(`[data-testid="${testid}"]`).waitForDisplayed()
-}
+import { drop, go, inWorld, passWelcome, screens } from '../app.ts'
 
 /** Nuxt UI USelect: click the trigger, then find and click the option in one waitUntil. */
 async function pickOption(trigger: string, index: number) {
@@ -62,7 +55,7 @@ describe('accessibility', () => {
       [2, 'dark'],
     ] as const) {
       // its colour mode choice (card radio: the visible card is the label; the radio itself is sr-only)
-      await $$('[data-testid="welcome-dialog"] [role="radiogroup"] label')[index]!.click()
+      await $$('[data-testid="welcome-color-mode"] [role="radiogroup"] label')[index]!.click()
       await browser.waitUntil(() => browser.execute((d) => document.documentElement.classList.contains('dark') === d, mode === 'dark'))
       await scan(`${mode} welcome dialog`)
     }
@@ -70,24 +63,44 @@ describe('accessibility', () => {
     await passWelcome()
   })
 
-  it('has no axe WCAG 2.2 A/AA violations in light + dark, de + en', async () => {
+  it('has no axe WCAG 2.2 A/AA violations on any screen in light + dark, de + en', async function () {
+    this.timeout(420_000)
     // Overlays appear without animation, so axe never sees a half-transparent frame.
     await emulateMedia({ 'prefers-reduced-motion': 'reduce' })
+    // Reka UI hides the page with aria-hidden (no `inert`) while a Select/DropdownMenu is
+    // open; axe then flags #app (unovue/reka-ui#2324). Everything else is checked.
+    const behind = { 'aria-hidden-focus': { enabled: false } }
     for (const mode of ['light', 'dark'] as const) {
       await setMode(mode)
       for (const lang of ['de', 'en'] as const) {
         await setLang(lang)
-        await go('/', 'system-info')
-        await scan(`${mode}/${lang} home`)
+        for (const [path, testid] of screens()) {
+          await go(path, testid)
+          await scan(`${mode}/${lang} ${path}`)
+        }
+        // What opens on top
         await go('/settings', 'settings-page')
-        await scan(`${mode}/${lang} settings`)
         await $('[data-testid="color-mode"]').click()
         await $('[role="listbox"]').waitForDisplayed()
-        // Reka UI hides the page with aria-hidden (no `inert`) while a Select/DropdownMenu is
-        // open; axe then flags #app (unovue/reka-ui#2324). Everything else is checked.
-        await scan(`${mode}/${lang} settings, select open`, { 'aria-hidden-focus': { enabled: false } })
+        await scan(`${mode}/${lang} settings, select open`, behind)
         await browser.keys('Escape')
         await browser.waitUntil(async () => !(await $('[role="listbox"]').isExisting()))
+        await go('/switches?view=all', 'row-lighting')
+        await $('[data-testid="row-lighting"]').click()
+        await scan(`${mode}/${lang} details of an optimization`)
+        await go('/switches', 'autopilot')
+        await $('[data-testid="autopilot-apply"]').waitForEnabled()
+        await $('[data-testid="autopilot-apply"]').click()
+        await $('[data-testid="plan"]').waitForDisplayed()
+        await scan(`${mode}/${lang} plan`)
+        await browser.keys('Escape')
+        await $('[data-testid="plan"]').waitForExist({ reverse: true })
+        await go('/mods', 'sdk-card')
+        await drop([inWorld('Downloads', 'Less Fog-268-1-2-1760000000.pak')])
+        await $('[data-testid="package"]').waitForDisplayed()
+        await scan(`${mode}/${lang} package`)
+        await browser.keys('Escape')
+        await $('[data-testid="package"]').waitForExist({ reverse: true })
       }
     }
     await emulateMedia({})
@@ -117,14 +130,14 @@ describe('accessibility', () => {
   })
 
   it('reaches every control by Tab with a visible focus ring, and Ctrl+, opens the settings', async () => {
-    await go('/', 'system-info')
+    await go('/', 'home-page')
     await browser.execute(() => (document.activeElement as HTMLElement | null)?.blur())
     const stops: { desc: string; ring: boolean }[] = []
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 16; i++) {
       await browser.keys('Tab')
       stops.push(await focused())
     }
-    expect(stops.some((s) => s.desc.includes('start-job'))).toBe(true)
+    expect(stops.some((s) => s.desc.includes('#play['))).toBe(true)
     expect(stops.filter((s) => s.desc !== 'body' && !s.ring).map((s) => s.desc)).toEqual([])
     await browser.execute(() => (document.activeElement as HTMLElement | null)?.blur())
     await browser.keys(['Control', ','])

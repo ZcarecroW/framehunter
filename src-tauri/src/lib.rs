@@ -20,18 +20,21 @@ use tauri::utils::config::AppDirectoriesOverride;
 /// Measurements and tests run the finished program with a folder of their own (`FABULA_DATA_DIR`): never with
 /// the data of the installed app, whose queue, sync or watchers would start to work. The other identifier keeps
 /// the two apart in the system, too (single instance, keychain).
-fn test_folder() -> Option<PathBuf> {
-    std::env::var_os("FABULA_DATA_DIR").map(PathBuf::from)
-}
-
 fn context() -> tauri::Context {
     let mut context = tauri::generate_context!();
-    if let Some(dir) = test_folder() {
+    if let Some(dir) = std::env::var_os("FABULA_DATA_DIR") {
         let config = context.config_mut();
         config.identifier.push_str(".test");
-        config.app.app_directories_override = Some(AppDirectoriesOverride::Root(dir));
+        config.app.app_directories_override = Some(AppDirectoriesOverride::Root(dir.into()));
     }
     context
+}
+
+/// The folder of a test - from the variable above or from the test build's configuration (`e2e/tauri.e2e.conf.json`).
+/// In a test the app only knows the fake game in this folder: it must never find the real one.
+fn test_folder(app: &tauri::App) -> Option<PathBuf> {
+    let is_test = app.config().app.app_directories_override.is_some();
+    is_test.then(|| app.path().app_local_data_dir().unwrap_or_default())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -80,8 +83,10 @@ pub fn run() {
             system::watch(app.handle());
             // Local and not roaming: mods and backups can be large
             let (data, tools) = (app.path().app_local_data_dir()?, app.path().resource_dir()?);
-            app.manage(Arc::new(hunter::Hunter::open(&data, &tools, test_folder())?));
-            if test_folder().is_none() {
+            let test = test_folder(app);
+            let is_test = test.is_some();
+            app.manage(Arc::new(hunter::Hunter::open(&data, &tools, test)?));
+            if !is_test {
                 updates::watch(app.handle());
             }
             session::watch_game(app.handle());

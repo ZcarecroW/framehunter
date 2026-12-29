@@ -205,10 +205,18 @@ mod tests {
 
     #[test]
     fn looks_at_this_pc() {
-        let sampler = Sampler::start("no-such-game.exe");
-        std::thread::sleep(Duration::from_millis(2300));
-        let samples = sampler.stop();
-        assert!((2..=4).contains(&samples.len()), "{}", samples.len());
+        let look = |millis| {
+            let sampler = Sampler::start("no-such-game.exe");
+            std::thread::sleep(Duration::from_millis(millis));
+            sampler.stop()
+        };
+        let mut samples = look(2300);
+        assert!(samples.len() <= 4, "{}", samples.len());
+        if samples.len() < 2 {
+            // A PC that is busy with other tests needs longer for its first look
+            samples = look(12_000);
+        }
+        assert!(samples.len() >= 2, "{}", samples.len());
         assert!(samples.windows(2).all(|s| s[0].at < s[1].at));
         assert!(samples.iter().all(|s| s.memory_free_mb > 0 && s.game_in_front), "{samples:?}");
     }

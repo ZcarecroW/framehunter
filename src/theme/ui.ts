@@ -15,6 +15,8 @@ const floating = 'level-overlay rounded-lg shadow-lg ring ring-default'
 /** A field to type or choose in: a well in dark mode, white in light mode. */
 const field = { outline: 'bg-field ring-accented hover:ring-(--fabula-line-strong)', subtle: 'bg-field' }
 const item = 'before:rounded-sm'
+// Nuxt UI writes hints in fields in `text-dimmed`: 3.4:1 in light mode, 4.1:1 in dark mode, too little to read (WCAG asks for 4.5:1)
+const hint = 'placeholder:text-muted'
 
 export const fabulaUi = {
   // --- buttons and badges ---------------------------------------------------------------------
@@ -37,13 +39,13 @@ export const fabulaUi = {
   },
 
   // --- fields ---------------------------------------------------------------------------------
-  input: { variants: { variant: field } },
-  textarea: { variants: { variant: field } },
-  inputNumber: { variants: { variant: field } },
-  inputTags: { variants: { variant: field } },
-  inputMenu: { slots: { content: floating, item }, variants: { variant: field } },
-  select: { slots: { content: floating, item }, variants: { variant: field } },
-  selectMenu: { slots: { content: floating, item }, variants: { variant: field } },
+  input: { slots: { base: hint }, variants: { variant: field } },
+  textarea: { slots: { base: hint }, variants: { variant: field } },
+  inputNumber: { slots: { base: hint }, variants: { variant: field } },
+  inputTags: { slots: { input: hint }, variants: { variant: field } },
+  inputMenu: { slots: { base: hint, content: floating, item }, variants: { variant: field } },
+  select: { slots: { placeholder: 'text-muted', content: floating, item }, variants: { variant: field } },
+  selectMenu: { slots: { placeholder: 'text-muted', content: floating, item }, variants: { variant: field } },
   checkbox: {
     slots: { base: 'bg-field' },
     variants: { variant: { card: { root: 'bg-default level-raised shadow-raised' } } },

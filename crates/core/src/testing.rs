@@ -7,8 +7,13 @@ use std::path::Path;
 use bl4_files::locate::{EXE, PAKS};
 
 use crate::catalogue::Catalogue;
-use crate::changes::Target;
-use crate::{Result, facts, files};
+use crate::changes::{Target, now};
+use crate::measure::analysis::{Compile, Sample, analyse};
+use crate::measure::frames::Frame;
+use crate::measure::{Recording, Recordings};
+use crate::mods::database::{Database, Entry};
+use crate::mods::{ModAbout, hints::Hint};
+use crate::{Error, Result, facts, files};
 
 const LEVELS: [&str; 5] = ["low", "medium", "high", "veryhigh", "badass"];
 
@@ -70,6 +75,81 @@ pub fn fake_game(root: &Path) -> Result<()> {
     Ok(())
 }
 
+/// What a user has after some days, next to the fake game: two recordings, a loaded mod database, a downloaded mod in
+/// `<root>/Downloads`. `data`: the app's own folder.
+pub fn fake_days(root: &Path, data: &Path) -> Result<()> {
+    let recordings = Recordings::new(data);
+    let start = now() - 86_400;
+    for (id, note, frame, hitch_every) in
+        [(start, "Vorher", 21.0, 550), (start + 3600, "Nachher", 14.0, 2600)]
+    {
+        recordings.save(&recording(id, note, frame, hitch_every))?;
+    }
+    let entry = |id: &str, name: &str, text: &str, category: &str, hints: Vec<Hint>| Entry {
+        id: id.into(),
+        name: name.into(),
+        about: ModAbout {
+            version: Some("1.2".into()),
+            authors: Some("Ann".into()),
+            text: Some(text.into()),
+            coop: Some("ClientSide".into()),
+            hints,
+            ..ModAbout::default()
+        },
+        categories: vec![category.into()],
+        page: format!("https://github.com/example/{id}"),
+        download: (id != "PageOnly").then(|| format!("https://github.com/example/{id}/raw/main/{id}.sdkmod")),
+    };
+    let database = Database {
+        loaded: now(),
+        entries: vec![
+            entry("LootFilter", "Loot Filter", "Hides white guns on the ground.", "loot", Vec::new()),
+            entry("PageOnly", "Only a Page", "Has no file to load.", "utility", vec![Hint::Internet]),
+        ],
+    };
+    let text = serde_json::to_vec(&database).map_err(|e| Error::Invalid(e.to_string()))?;
+    files::write(&data.join("mod-database.json"), &text)?;
+    let pak = bl4_files::pak::build(
+        "../../../",
+        &[("Engine/Content/_NCS/Nexus-Data-TimeOfDayCycle120.ncs", b"fog")],
+    );
+    files::write(&root.join("Downloads/Less Fog-268-1-2-1760000000.pak"), &pak)
+}
+
+/// Four minutes of play, made up: usual frames, slower fights, hitches of every kind.
+fn recording(id: i64, note: &str, usual: f32, hitch_every: usize) -> Recording {
+    let (mut frames, mut samples, mut compiles) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut at, mut i) = (0.0f64, 0usize);
+    while at < 240_000.0 {
+        i += 1;
+        let fight = if (at / 30_000.0) as usize % 4 == 3 { 1.3 } else { 1.0 };
+        let mut time = usual * fight * (0.97 + (i * 37 % 100) as f32 * 0.0006);
+        let (mut cpu, mut gpu) = (time * 0.7, time * 0.8);
+        if i % hitch_every == 0 {
+            time = 60.0 + (i / hitch_every * 53 % 190) as f32;
+            (cpu, gpu) = (time * 0.9, time * 0.2);
+            if i / hitch_every % 3 != 0 {
+                compiles.push(Compile { from: at + 5.0, to: at + f64::from(time) - 4.0 });
+            } else if i / hitch_every % 2 == 0 {
+                gpu = time * 0.9;
+            }
+        }
+        at += f64::from(time);
+        frames.push(Frame { at, time, cpu, gpu });
+        if samples.len() < (at / 1000.0) as usize {
+            samples.push(Sample {
+                at,
+                game_in_front: true,
+                chip_memory_used_mb: 6400,
+                memory_free_mb: 7000,
+                ..Sample::default()
+            });
+        }
+    }
+    let analysis = analyse(&frames, &samples, Some(&compiles), 8192, Some(144));
+    Recording { id, note: Some(note.into()), build: Some("26007962".into()), switches: Vec::new(), analysis }
+}
+
 #[cfg(test)]
 mod tests {
     use bl4_files::locate::Install;
@@ -77,6 +157,20 @@ mod tests {
     use super::*;
     use crate::facts::GameFacts;
     use crate::game::Game;
+
+    #[test]
+    fn the_fake_days_can_be_read_again() {
+        let root = tempfile::tempdir().unwrap();
+        fake_days(root.path(), root.path()).unwrap();
+        let all = Recordings::new(root.path()).all();
+        assert_eq!(all.len(), 2);
+        assert!(
+            all[1].analysis.hitches.len() > 10 && all[1].analysis.limit.is_some(),
+            "{:?}",
+            all[1].analysis.stats
+        );
+        assert_eq!(crate::mods::database::kept(root.path()).unwrap().entries.len(), 2);
+    }
 
     #[test]
     fn the_fake_game_fits_the_catalogue() {

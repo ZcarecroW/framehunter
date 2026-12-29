@@ -1,29 +1,98 @@
-import { $, browser, expect } from '@wdio/globals'
-import { passWelcome } from '../app.ts'
+// The main ways through the app, checked where it counts: in the files of the (fake) game.
+import { $, $$, browser, expect } from '@wdio/globals'
+import { drop, file, go, inWorld, passWelcome } from '../app.ts'
+import de from '../../src/locales/de.json' with { type: 'json' }
+import en from '../../src/locales/en.json' with { type: 'json' }
 
-describe('fabula starter', () => {
-  before(passWelcome)
+const CONFIG = ['Saved', 'Config', 'Windows']
+const menu = () => file(...CONFIG, 'GameUserSettings.ini')
+const engine = () => file(...CONFIG, 'Engine.ini')
+const PAK = ['Game', 'OakGame', 'Content', 'Paks', 'Less Fog-268-1-2-1760000000_99_P.pak']
 
-  it('shows system info coming from Rust', async () => {
-    const info = await $('[data-testid="system-info"]')
-    await info.waitForDisplayed()
-    await expect(info).toHaveText(expect.stringContaining('2.13'))
+async function confirm() {
+  await $('[data-testid="confirm-ok"]').waitForDisplayed()
+  await $('[data-testid="confirm-ok"]').click()
+}
+
+describe('FrameHunter', () => {
+  let original: string | null
+  before(async () => {
+    await passWelcome()
+    original = menu()
   })
 
-  it('runs the demo job and reports completion through the channel', async () => {
-    const start = await $('[data-testid="start-job"]')
-    await start.scrollIntoView()
-    await start.click()
-    const finished = await $('[data-testid="job-finished"]')
-    await finished.waitForDisplayed({ timeout: 20000 })
-    await expect(finished).toHaveText(expect.stringMatching(/\d+ ms/))
+  it('shows the plan of the autopilot, writes it, and takes back everything byte for byte', async () => {
+    await go('/switches', 'autopilot')
+    await $('[data-testid="proposal-lighting"]').waitForDisplayed()
+    // An experiment is offered but never ticked
+    await $('[data-testid="goal-fps"]').parentElement().click()
+    const experiment = $('[data-testid="proposal-coarser-shapes"] [role="checkbox"]')
+    await experiment.waitForExist()
+    expect(await experiment.getAttribute('aria-checked')).toBe('false')
+    await $('[data-testid="autopilot-apply"]').click()
+    await $('[data-testid="plan"]').waitForDisplayed()
+    expect(menu()).toBe(original)
+    expect(engine()).toBe(null)
+    await $('[data-testid="plan-confirm"]').click()
+    await $('[data-testid="autopilot-done"]').waitForDisplayed()
+    expect(menu()).toContain('("Lumen", "Low")')
+    expect(engine()).toContain('gbx.Critters.Enabled=0')
+    expect(engine()).not.toContain('MaxPixelsPerEdge')
+
+    await go('/history', 'history-page')
+    await $('[data-testid="reset-all"]').click()
+    await confirm()
+    await $('[data-testid="reset-result"]').waitForDisplayed()
+    expect(menu()).toBe(original)
+    expect(engine()).toBe(null)
   })
 
-  it('navigates to the settings page', async () => {
-    await browser.execute(() => {
-      window.location.hash = '#/settings'
+  it('switches a single optimization on and off', async () => {
+    await go('/switches?view=all', 'row-critters')
+    const toggle = $('[data-testid="switch-critters"]')
+    await toggle.scrollIntoView({ block: 'center' })
+    await toggle.click()
+    await browser.waitUntil(async () => engine()?.includes('gbx.Critters.Enabled=0'))
+    await browser.waitUntil(async () => (await toggle.getAttribute('aria-checked')) === 'true')
+    // The row did not open by that; its own button opens it
+    expect(await $$('[data-testid="row-critters"][aria-expanded="true"]').length).toBe(0)
+    await toggle.click()
+    await browser.waitUntil(async () => engine() === null)
+  })
+
+  it('takes a dropped mod over, puts it into the game and takes it out again', async () => {
+    await go('/mods', 'sdk-card')
+    await drop([inWorld('Downloads', 'Less Fog-268-1-2-1760000000.pak')])
+    await $('[data-testid="package"]').waitForDisplayed()
+    await expect($('[data-testid="package"]')).toHaveText(expect.stringContaining('TimeOfDayCycle'))
+    expect(file(...PAK)).toBe(null)
+    await $('[data-testid="package-add"]').click()
+    const toggle = $('[data-testid="mod-less-fog"] [role="switch"]')
+    await toggle.waitForExist()
+    await browser.waitUntil(async () => file(...PAK) !== null)
+    await browser.waitUntil(async () => (await toggle.getAttribute('aria-checked')) === 'true')
+    await toggle.click()
+    await browser.waitUntil(async () => file(...PAK) === null)
+  })
+
+  it('backs up the saves', async () => {
+    await go('/care?view=saves', 'saves')
+    const backups = () => $$('[data-testid="saves"] section:last-of-type li').length
+    const had = await backups()
+    await $('[data-testid="back-up"]').click()
+    // Switching the mod on has made a copy already: then there is nothing new, and the app says so
+    await browser.waitUntil(async () => (await backups()) >= Math.max(1, had))
+  })
+
+  it('never starts anything in a test', async () => {
+    await go('/', 'home-page')
+    await $('[data-testid="play"]').click()
+    // The message of `Error::DidNotStart`, in the language of the PC
+    const titles = [de, en].map((texts) => texts.errors.didNotStart.title)
+    await browser.waitUntil(async () => {
+      const page = await browser.execute(() => document.body.innerText)
+      return titles.some((title) => page.includes(title))
     })
-    await expect($('[data-testid="settings-page"]')).toBeDisplayed()
   })
 
   it('collected no uncaught errors in the webview', async () => {

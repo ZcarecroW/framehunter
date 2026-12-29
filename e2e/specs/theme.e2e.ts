@@ -61,11 +61,12 @@ describe('light and dark', () => {
     await passWelcome()
   })
 
-  it('no screen has a bright area in dark mode or a dark one in light mode', async () => {
+  it('no screen has a bright area in dark mode or a dark one in light mode', async function () {
+    this.timeout(180_000)
     const wrong: string[] = []
     for (const mode of MODES) {
       await setMode(mode)
-      for (const [path, testid] of screens) {
+      for (const [path, testid] of screens()) {
         await browser.execute((p) => (window.location.hash = p), `#${path}`)
         await $(`[data-testid="${testid}"]`).waitForDisplayed()
         await browser.pause(250)

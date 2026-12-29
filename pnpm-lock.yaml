@@ -246,6 +246,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      uplot:
+        specifier: 1.6.32
+        version: 1.6.32
       vue:
         specifier: ^3.5.48
         version: 3.5.48(typescript@6.0.3)
@@ -4268,6 +4271,9 @@ packages:
         optional: true
       uploadthing:
         optional: true
+
+  uplot@1.6.32:
+    resolution: {integrity: sha512-KIMVnG68zvu5XXUbC4LQEPnhwOxBuLyW1AHtpm6IKTXImkbLgkMy+jabjLgSLMasNuGGzQm/ep3tOkyTxpiQIw==}
 
   urlpattern-polyfill@10.1.0:
     resolution: {integrity: sha512-IGjKp/o0NL3Bso1PymYURCJxMPNAf/ILOpendP9f5B6e1rTJgdgiOvgfoT8VxCAdY+Wisb9uhGaJJf3yZ2V9nw==}
@@ -8672,6 +8678,8 @@ snapshots:
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
+
+  uplot@1.6.32: {}
 
   urlpattern-polyfill@10.1.0: {}
 

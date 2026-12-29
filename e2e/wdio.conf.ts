@@ -20,6 +20,13 @@ process.env.FABULA_E2E_BINARY = binary // theme.e2e.ts looks at its window
 // The E2E binary keeps its data next to the exe (e2e/tauri.e2e.conf.json: appDirectoriesOverride),
 // so tests never touch the user's real app data. Each run starts empty.
 const appData = join(dirname(binary), 'e2e-data')
+process.env.FRAMEHUNTER_WORLD = appData // the specs look at the files of the fake game
+// A small fake of Borderlands 4: the app of this build knows no other (src-tauri/src/lib.rs, test_folder).
+const fakeGame = join(root, 'crates', 'core', 'target', 'debug', 'examples', 'fake_game.exe')
+function freshWorld() {
+  rmSync(appData, { recursive: true, force: true })
+  execFileSync(fakeGame, [appData])
+}
 
 // WebView2 >= 150 ignores WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS in elevated processes, so
 // msedgedriver cannot open its debug port (tauri-apps/wry#1782). Fail early with a clear hint.
@@ -68,7 +75,7 @@ export const config: WebdriverIO.Config = {
   onPrepare: () => rmSync(appData, { recursive: true, force: true }),
   // Every spec file starts with empty app data too (settings, conversations, localStorage of one spec
   // must not leak into the next one); runs in the worker before its session starts the app.
-  beforeSession: () => rmSync(appData, { recursive: true, force: true }),
+  beforeSession: freshWorld,
   // Not in `before`: WebdriverIO runs that at the same time as the service's own `before`, and
   // WebKitWebDriver 2.52 (Ubuntu 24.04) never answers one of two scripts that overlap - 120 s of waiting,
   // and the app of that session outlives it, so the next session cannot start.

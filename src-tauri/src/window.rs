@@ -74,9 +74,19 @@ pub fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         })
     };
 
+    // Tests and photographs of the interface while somebody works at this PC: the window stays outside of the
+    // screen and never takes the focus.
+    let quiet =
+        app.config().app.app_directories_override.is_some() && std::env::var_os("FABULA_QUIET").is_some();
+    let builder = if quiet { builder.focused(false).skip_taskbar(true) } else { builder };
+
     let window = builder.build()?;
-    // window-state has restored the saved position by now; it may be unusable (monitor removed).
-    keep_title_bar_reachable(&window)?;
+    if quiet {
+        window.set_position(tauri::PhysicalPosition::new(-12_000, -12_000))?;
+    } else {
+        // window-state has restored the saved position by now; it may be unusable (monitor removed).
+        keep_title_bar_reachable(&window)?;
+    }
     watch_webview_crashes(&window)?;
     show_if_still_hidden(window.clone(), std::time::Duration::from_secs(3));
     Ok(window)

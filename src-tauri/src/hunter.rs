@@ -234,6 +234,10 @@ impl Hunter {
         &self.data
     }
 
+    pub fn is_test(&self) -> bool {
+        self.test.is_some()
+    }
+
     pub fn net(&self) -> Result<&Net> {
         if self.net.get().is_none() {
             let _ = self.net.set(Net::new()?);

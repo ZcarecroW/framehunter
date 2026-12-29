@@ -59,6 +59,10 @@ pub fn play_state() -> PlayState {
 /// Starts the game with everything the user has set around it. Returns at once; `app://play` tells the rest.
 #[tauri::command]
 pub fn play(app: AppHandle, without_mods: bool) -> AppResult<()> {
+    if app.state::<Arc<Hunter>>().is_test() {
+        // Only a fake game lies there: Windows would show an error window of its own
+        return Err(Error::DidNotStart.into());
+    }
     if BUSY.swap(true, SeqCst) {
         return Err(Error::GameRunning.into());
     }
