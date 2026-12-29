@@ -21,6 +21,8 @@ const SIGNATURE: &str = "catalogue.json.minisig";
 const RELEASES: &str = "https://api.github.com/repos/ZcarecroW/framehunter/releases?per_page=20";
 /// The file Tauri's updater reads.
 const MANIFEST: &str = "latest.json";
+/// Where the releases of this project lie, and nothing else.
+const DOWNLOADS: &str = "https://github.com/ZcarecroW/framehunter/releases/download/";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppRelease {
@@ -56,7 +58,8 @@ fn pick(releases: Vec<Release>, running: &str) -> Option<AppRelease> {
     let candidates = releases.into_iter().filter(|r| !r.draft && (!r.prerelease || !running.pre.is_empty()));
     let newer = candidates.filter_map(|release| {
         let version = semver::Version::parse(release.tag_name.trim_start_matches('v')).ok()?;
-        let manifest = release.assets.into_iter().find(|a| a.name == MANIFEST)?.browser_download_url;
+        let is_ours = |a: &Asset| a.name == MANIFEST && a.browser_download_url.starts_with(DOWNLOADS);
+        let manifest = release.assets.into_iter().find(is_ours)?.browser_download_url;
         let one = AppRelease { version: version.to_string(), manifest, page: release.html_url };
         (version > running).then_some((version, one))
     });
@@ -145,7 +148,7 @@ mod tests {
             prerelease,
             assets: vec![Asset {
                 name: MANIFEST.into(),
-                browser_download_url: format!("https://github.com/{tag}/x"),
+                browser_download_url: format!("{DOWNLOADS}{tag}/{MANIFEST}"),
             }],
         };
         let all = || {
@@ -156,6 +159,9 @@ mod tests {
                 release("nightly", true, false),
             ];
             all.push(Release { assets: Vec::new(), ..release("v9.0.0", false, false) });
+            let mut elsewhere = release("v9.1.0", false, false);
+            elsewhere.assets[0].browser_download_url = "https://github.com/somebody/else/latest.json".into();
+            all.push(elsewhere);
             all
         };
         let version = |list, running| pick(list, running).map(|r| r.version);
