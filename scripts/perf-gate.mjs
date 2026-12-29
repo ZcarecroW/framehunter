@@ -6,7 +6,8 @@
 // Sizes are checked on every system; start, memory, idle CPU and unloading on Windows
 // (scripts/perf-probe.ps1). Do not use the computer meanwhile (about two minutes).
 // A copy under another name is measured, so an installed one can go on running. What the app must find in its data
-// folder to start as usual (settings that skip the welcome and ask no server, for example) lies in scripts/perf-seed.
+// folder to start as usual (settings that skip the welcome and ask no server, for example) lies in scripts/perf-seed, or
+// in the folder after `--seed`.
 import { execFileSync, execSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -46,7 +47,8 @@ if (process.platform === 'win32') {
   const name = /^name = "(.+)"$/m.exec(readFileSync(join(root, 'src-tauri/Cargo.toml'), 'utf8'))[1]
   const dir = mkdtempSync(join(tmpdir(), 'fabula-perf-'))
   const copy = join(target, 'release', `${name}-perf.exe`)
-  const seed = join(root, 'scripts/perf-seed')
+  const given = process.argv.indexOf('--seed')
+  const seed = join(root, given > 0 ? process.argv[given + 1] : 'scripts/perf-seed')
   try {
     const out = join(dir, 'perf.json')
     copyFileSync(join(target, 'release', `${name}.exe`), copy)

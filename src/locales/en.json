@@ -486,6 +486,7 @@
     "on": "On",
     "off": "Off",
     "open": "Open in Windows",
+    "makeRoom": "Make room",
     "guide": "Guide",
     "screenRate": {
       "name": "Refresh rate",

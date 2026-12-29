@@ -163,7 +163,7 @@ pub fn watch_recording(app: &AppHandle) {
 }
 
 /// Tells the interface when the game starts and ends (`app://game`), and looks after a game that was started without
-/// FrameHunter if the user wants that. One look at the list of programs takes about a millisecond.
+/// FrameHunter if the user wants that. Windows wakes the thread for it; until then it sleeps.
 pub fn watch_game(app: &AppHandle) {
     if WATCHING.swap(true, SeqCst) {
         return;
@@ -171,19 +171,9 @@ pub fn watch_game(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
         let hunter = app.state::<Arc<Hunter>>().inner().clone();
-        let mut was_running = game::is_running();
         let mut since = framehunter_core::changes::now();
-        loop {
+        game::watch(move |running| {
             let notice = hunter.settings().notice_game;
-            std::thread::sleep(Duration::from_secs(if background::awake() { 3 } else { 10 }));
-            if !background::awake() && !notice {
-                continue;
-            }
-            let running = game::is_running();
-            if running == was_running {
-                continue;
-            }
-            was_running = running;
             if background::awake() {
                 let _ = app.emit("app://game", running);
             }
@@ -204,7 +194,7 @@ pub fn watch_game(app: &AppHandle) {
                     background::show(&app);
                 }
             }
-        }
+        })
     });
 }
 

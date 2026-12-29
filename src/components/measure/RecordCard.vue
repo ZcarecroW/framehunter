@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RecordAccess } from '@/bindings/RecordAccess'
 import type { RunningRecording } from '@/bindings/RunningRecording'
@@ -21,13 +21,18 @@ const note = ref('')
 useUiHold(() => note.value !== '')
 
 const refresh = async () => (running.value = await api.runningRecording().catch(() => null))
-let timer: ReturnType<typeof setInterval> | undefined
 onMounted(async () => {
   await refresh()
   access.value = await api.recordAccess().catch(() => null)
-  timer = setInterval(() => running.value && void refresh(), 1000)
 })
-onBeforeUnmount(() => clearInterval(timer))
+watch(
+  () => running.value !== null,
+  (records, _, onCleanup) => {
+    if (!records) return
+    const timer = setInterval(refresh, 1000)
+    onCleanup(() => clearInterval(timer))
+  },
+)
 defineExpose({ refresh })
 
 async function start() {

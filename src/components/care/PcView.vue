@@ -72,6 +72,7 @@ function actions(check: Check): ButtonProps[] {
   const list: ButtonProps[] = []
   const place = PLACES[check.kind]
   if (place) list.push({ label: t('check.open'), trailingIcon: 'nucleo:arrow-up-right', onClick: () => void run('open', () => api.openWindowsPage(place)) })
+  if (check.kind === 'drive') list.unshift({ label: t('check.makeRoom'), to: '/care?view=clean' })
   if (GUIDED.includes(check.kind)) list.push({ label: t('check.guide'), to: '/switches?view=outside' })
   return list
 }

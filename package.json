@@ -28,8 +28,11 @@
     "test:e2e": "run-s build:e2e e2e:run",
     "e2e:run": "wdio run e2e/wdio.conf.ts",
     "bundle:local": "tauri build --config src-tauri/tauri.nosign.conf.json",
-    "perf": "node scripts/perf-gate.mjs",
+    "perf": "run-s build:fake-game perf:seed perf:gate",
+    "perf:seed": "node scripts/perf-seed.mjs",
+    "perf:gate": "node scripts/perf-gate.mjs --seed src-tauri/target/perf-seed",
     "release": "run-s perf bump",
+    "release:sign": "node scripts/release-sign.mjs",
     "bump": "bumpp",
     "brand": "node scripts/brand.mjs"
   },

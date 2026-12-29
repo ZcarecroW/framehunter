@@ -17,7 +17,7 @@ use crate::{Error, Result, changes};
 const NO_LOGOS: &str = "-NoStartupMovies";
 /// Cloud sync, updates and questions of the store take their time.
 const START_TIME: Duration = Duration::from_secs(300);
-const LOOK_EVERY: Duration = Duration::from_secs(3);
+const LOOK_EVERY: Duration = Duration::from_secs(1);
 
 /// What happens around a session. Everything that touches other programs is off until the user wants it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -88,8 +88,9 @@ pub fn play(
         wait_for_start(stop)?;
         let start = Instant::now();
         watch(Phase::Playing)?;
-        while game::is_running() && !stop.load(Relaxed) {
-            std::thread::sleep(LOOK_EVERY);
+        while let Some(running) = game::running().filter(|_| !stop.load(Relaxed)) {
+            // Windows wakes this thread when the game ends; the short steps are only for `stop`
+            while !stop.load(Relaxed) && !running.has_ended_within(LOOK_EVERY) {}
         }
         report.seconds = start.elapsed().as_secs() as u32;
         watch(Phase::Ending)

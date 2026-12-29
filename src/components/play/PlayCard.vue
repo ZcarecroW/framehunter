@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { PlayOptions } from '@/bindings/PlayOptions'
 import { useErrorToast } from '@/composables/useErrorToast'
@@ -43,20 +43,22 @@ const more = computed<DropdownMenuItem[]>(() => [
   { label: t('play.withoutMods'), icon: 'nucleo:puzzle-piece', onSelect: () => void start(true) },
 ])
 
-// The clock of a running session
-const now = ref(Date.now())
-let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => (timer = setInterval(() => (now.value = Date.now()), 1000)))
-onBeforeUnmount(() => clearInterval(timer))
-const since = ref<number | null>(null)
-const clock = computed(() => {
-  if (phase.value !== 'playing') {
-    since.value = null
-    return null
-  }
-  since.value ??= now.value
-  return duration((now.value - since.value) / 1000)
-})
+// The clock of a running session. It only ticks then: a page that waits does nothing.
+const played = ref<number | null>(null)
+watch(
+  () => phase.value === 'playing',
+  (playing, _, onCleanup) => {
+    played.value = null
+    if (!playing) return
+    const start = Date.now()
+    const tick = () => (played.value = (Date.now() - start) / 1000)
+    tick()
+    const timer = setInterval(tick, 1000)
+    onCleanup(() => clearInterval(timer))
+  },
+  { immediate: true },
+)
+const clock = computed(() => (played.value === null ? null : duration(played.value)))
 </script>
 
 <template>

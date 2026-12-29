@@ -35,6 +35,8 @@ You need Windows 10 or 11 (64 bit) and Borderlands 4 from Steam or Epic.
 
 1. Download the newest `FrameHunter_…_x64-setup.exe` from [Releases](https://github.com/ZcarecroW/framehunter/releases).
 2. Windows may say that it protected your PC, because the program is not signed with a paid certificate. "More info", then "Run anyway".
+   If you want to be sure where the file comes from: GitHub builds it from the source you see here, and
+   `gh attestation verify <file> -R ZcarecroW/framehunter` proves it.
 3. Start Borderlands 4 once before you use FrameHunter: the game writes its settings file at the first start.
 
 FrameHunter looks for updates by itself, daily by default. You can change that or turn it off in the settings, and check at any time.

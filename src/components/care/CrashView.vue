@@ -7,10 +7,12 @@ import type { CrashKind } from '@/bindings/CrashKind'
 import { useWords } from '@/composables/useWords'
 import { useWork } from '@/composables/useWork'
 import { api } from '@/lib/ipc'
+import { useHunterStore } from '@/stores/hunter'
 
 const { t } = useI18n()
 const { date, duration } = useWords()
 const { run } = useWork()
+const store = useHunterStore()
 const crashes = shallowRef<Crash[] | null>(null)
 onMounted(async () => (crashes.value = (await run('load', () => api.crashes(60))) ?? []))
 
@@ -22,7 +24,12 @@ const HELP: Record<CrashKind, { label: string; to: string }[]> = {
   mods: [{ label: 'crashes.toMods', to: '/mods' }],
   unknown: [{ label: 'crashes.toMods', to: '/mods' }],
 }
-const actions = (kind: CrashKind): ButtonProps[] => HELP[kind].map((one) => ({ label: t(one.label), to: one.to }))
+function actions(kind: CrashKind): ButtonProps[] {
+  const list: ButtonProps[] = HELP[kind].map((one) => ({ label: t(one.label), to: one.to }))
+  if (['badData', 'unknown'].includes(kind) && store.game?.store === 'steam')
+    list.push({ label: t('space.backButton'), disabled: store.locked, onClick: () => void run('check', api.checkGameFiles) })
+  return list
+}
 </script>
 
 <template>
